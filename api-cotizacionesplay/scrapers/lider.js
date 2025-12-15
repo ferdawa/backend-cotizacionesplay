@@ -1,6 +1,10 @@
-import puppeteer from "puppeteer";
+import puppeteerExtra from "puppeteer-extra";
+import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import fs from "fs";
 import path from "path";
+
+// Usar el plugin stealth para evadir detección de bots
+puppeteerExtra.use(StealthPlugin());
 
 export async function scrapeLider(url) {
   let browser;
@@ -8,7 +12,7 @@ export async function scrapeLider(url) {
   try {
     console.log(`🔍 Scraping Líder: ${url}`);
 
-    browser = await puppeteer.launch({
+    browser = await puppeteerExtra.launch({
       headless: "new",
       args: [
         "--no-sandbox",
@@ -25,29 +29,6 @@ export async function scrapeLider(url) {
 
     const page = await browser.newPage();
 
-    // Ocultar que es un navegador automatizado
-    await page.evaluateOnNewDocument(() => {
-      // Ocultar webdriver
-      Object.defineProperty(navigator, "webdriver", {
-        get: () => undefined,
-      });
-
-      // Simular plugins
-      Object.defineProperty(navigator, "plugins", {
-        get: () => [1, 2, 3, 4, 5],
-      });
-
-      // Simular idiomas
-      Object.defineProperty(navigator, "languages", {
-        get: () => ["es-CL", "es", "en-US", "en"],
-      });
-
-      // Ocultar Chrome automation
-      window.chrome = {
-        runtime: {},
-      };
-    });
-
     // User agent para parecer un navegador real
     await page.setUserAgent(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -58,10 +39,6 @@ export async function scrapeLider(url) {
       "Accept-Language": "es-CL,es;q=0.9,en-US;q=0.8,en;q=0.7",
       Accept:
         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-      "sec-ch-ua":
-        '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
-      "sec-ch-ua-mobile": "?0",
-      "sec-ch-ua-platform": '"Windows"',
     });
 
     // Configurar viewport
