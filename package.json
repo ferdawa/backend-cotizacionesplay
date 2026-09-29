@@ -1,27 +1,13 @@
 {
-  "name": "api-cotizacionesplay",
+  "name": "backend-cotizacionesplay",
   "version": "1.0.0",
-  "description": "API para cotizar precios de videojuegos PS4/PS5",
-  "main": "server.js",
+  "description": "API para cotizar precios de videojuegos PS4/PS5 en Chile",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "start": "node api-cotizacionesplay/server.js",
+    "dev": "node --watch api-cotizacionesplay/server.js"
   },
-  "keywords": [
-    "games",
-    "price",
-    "comparison"
-  ],
+  "keywords": ["games", "price", "comparison"],
   "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5",
-    "puppeteer": "^21.0.0",
-    "dotenv": "^16.3.1"
-  },
-  "devDependencies": {
-    "nodemon": "^3.0.1"
-  }
+  "license": "ISC"
 }

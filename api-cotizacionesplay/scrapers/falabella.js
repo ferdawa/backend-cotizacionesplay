@@ -8,6 +8,7 @@ export async function scrapeFalabella(url) {
 
     browser = await puppeteer.launch({
       headless: true,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
       args: [
         "--no-sandbox",
         "--disable-setuid-sandbox",
@@ -49,8 +50,6 @@ export async function scrapeFalabella(url) {
       const selectors = [
         '[class*="prices-module_price"]',
         ".copy14",
-        ".copy12.primary.bold",
-        ".copy12",
         '[data-testid="pod-price"]',
         '[class*="price-"]',
         'span[class*="price"]',
