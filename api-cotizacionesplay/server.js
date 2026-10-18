@@ -139,18 +139,21 @@ app.post("/api/games/:id/update", async (req, res) => {
 
     // Scraping de todas las tiendas
     const scrapingPromises = game.stores.map(async (store) => {
-      if (store.name === "falabella") {
-        return await scrapeFalabella(store.url);
+      let result;
+      if (store.name.includes("falabella")) {
+        result = await scrapeFalabella(store.url);
+      } else if (store.name.includes("weplay")) {
+        result = await scrapeWeplay(store.url);
+      } else {
+        // Aquí puedes agregar más scrapers
+        return {
+          store: store.name,
+          success: false,
+          error: "Scraper no implementado",
+        };
       }
-      if (store.name === "weplay") {
-        return await scrapeWeplay(store.url);
-      }
-      // Aquí puedes agregar más scrapers
-      return {
-        store: store.name,
-        success: false,
-        error: "Scraper no implementado",
-      };
+      // Usar el nombre de la tienda del catálogo para distinguir vendedores
+      return { ...result, store: store.name };
     });
 
     const results = await Promise.all(scrapingPromises);
@@ -198,13 +201,15 @@ app.post("/api/update-all", async (req, res) => {
       console.log(`\n📦 Procesando: ${game.name}`);
 
       const scrapingPromises = game.stores.map(async (store) => {
-        if (store.name === "falabella") {
-          return await scrapeFalabella(store.url);
+        let result;
+        if (store.name.includes("falabella")) {
+          result = await scrapeFalabella(store.url);
+        } else if (store.name.includes("weplay")) {
+          result = await scrapeWeplay(store.url);
+        } else {
+          return { store: store.name, success: false };
         }
-        if (store.name === "weplay") {
-          return await scrapeWeplay(store.url);
-        }
-        return { store: store.name, success: false };
+        return { ...result, store: store.name };
       });
 
       const gameResults = await Promise.all(scrapingPromises);

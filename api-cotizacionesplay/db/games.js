@@ -34,6 +34,10 @@ export const games = [
         name: "falabella",
         url: "https://www.falabella.com/falabella-cl/product/145251235/Alan-Wake-2-Deluxe-Edition-Playstation-5-Ps5-Sniper/145251236",
       },
+      {
+        name: "falabella retrogames",
+        url: "https://www.falabella.com/falabella-cl/product/145352228/Alan-Wake-2-Deluxe-Edition-PlayStation-5/145352229",
+      },
     ],
   },
   {
