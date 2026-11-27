@@ -5,9 +5,22 @@
   "type": "module",
   "scripts": {
     "start": "node api-cotizacionesplay/server.js",
-    "dev": "node --watch api-cotizacionesplay/server.js"
+    "dev": "node --watch api-cotizacionesplay/server.js",
+    "test": "node --test api-cotizacionesplay/tests/*.test.js"
   },
-  "keywords": ["games", "price", "comparison"],
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.0",
+    "puppeteer": "^25.19.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "keywords": [
+    "games",
+    "price",
+    "comparison"
+  ],
   "author": "",
   "license": "ISC"
 }
