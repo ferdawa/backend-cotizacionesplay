@@ -6,6 +6,12 @@ import path from "path";
 import { games, pricesCache, lastUpdates } from "./db/games.js";
 import { searchFalabella } from "./scrapers/falabella.js";
 import { searchWeplay } from "./scrapers/weplay.js";
+import { searchTodoJuegos } from "./scrapers/todojuegos.js";
+import {
+  buildSearchCandidates,
+  detectItemCondition,
+  filterRelevantResults,
+} from "./scrapers/queries.js";
 
 // ES Modules dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -18,57 +24,89 @@ const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutos
 
 /**
  * Cada tienda define su función de búsqueda.
- * Recibe (query) y devuelve { store, results[], success }.
+ * Recibe (query, game) y devuelve { store, results[], success }.
  */
 const DEFAULT_STORES = [
   { name: "falabella", search: searchFalabella },
   { name: "weplay", search: searchWeplay },
+  { name: "todojuegos", search: searchTodoJuegos },
 ];
 
 /**
- * Busca un juego en todas las tiendas y consolida los precios.
+ * Busca un juego en todas las tiendas probando candidatos en cascada
+ * (nombre principal, aliases y variantes por reglas) hasta encontrar precios.
  */
 async function searchAllStores(game, stores) {
-  const query = `${game.name} ${game.platform}`;
+  const candidates = buildSearchCandidates(game);
 
   const promises = stores.map(async (store) => {
-    try {
-      const result = await store.search(query);
-      // Tomar el mejor precio (más bajo) de los resultados
-      const withPrice = (result.results || []).filter((r) => r.price > 0);
-      withPrice.sort((a, b) => a.price - b.price);
+    const primaryQuery = candidates[0] || `${game.name} ${game.platform}`.trim();
+    const triedQueries = [];
 
-      if (withPrice.length === 0) {
-        return {
-          store: store.name,
-          success: result.success,
-          error: result.error || "Sin resultados con precio",
-          query,
-          results: [],
-        };
+    try {
+      for (const query of candidates) {
+        triedQueries.push(query);
+        const result = await store.search(query, game);
+
+        if (!result.success) {
+          return {
+            store: store.name,
+            success: false,
+            error: result.error || "Error al consultar la tienda",
+            query,
+            triedQueries,
+            results: [],
+          };
+        }
+
+        const relevant = filterRelevantResults(
+          result.results || [],
+          game,
+          query
+        );
+        const withPrice = relevant.filter((r) => r.price > 0);
+        if (withPrice.length > 0) {
+          withPrice.sort((a, b) => a.price - b.price);
+
+          return {
+            store: store.name,
+            success: true,
+            query,
+            triedQueries,
+            results: withPrice.map((r) => {
+              const { condition, conditionLabel } = detectItemCondition(r.name);
+              return {
+                name: r.name,
+                seller: r.seller || store.name,
+                price: r.price,
+                currency: r.currency || "CLP",
+                url: r.url,
+                image: r.image,
+                condition,
+                conditionLabel,
+              };
+            }),
+            bestPrice: withPrice[0].price,
+            scrapedAt: result.scrapedAt,
+          };
+        }
       }
 
       return {
         store: store.name,
         success: true,
-        query,
-        results: withPrice.map((r) => ({
-          name: r.name,
-          seller: r.seller || store.name,
-          price: r.price,
-          currency: r.currency || "CLP",
-          url: r.url,
-          image: r.image,
-        })),
-        bestPrice: withPrice[0].price,
-        scrapedAt: result.scrapedAt,
+        error: "Sin resultados con precio",
+        query: primaryQuery,
+        triedQueries,
+        results: [],
       };
     } catch (error) {
       return {
         store: store.name,
         success: false,
         error: error.message,
-        query,
+        query: triedQueries.at(-1) || primaryQuery,
+        triedQueries,
         results: [],
       };
     }

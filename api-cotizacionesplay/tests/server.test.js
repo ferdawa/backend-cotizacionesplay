@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../server.js";
+import {
+  buildTodoJuegosQuery,
+  parseTodoJuegosHtml,
+} from "../scrapers/todojuegos.js";
+import {
+  buildSearchCandidates,
+  detectItemCondition,
+  filterRelevantResults,
+  generateTitleVariants,
+} from "../scrapers/queries.js";
 
 async function withServer(options, fn) {
   const app = createApp({ betweenGamesDelayMs: 0, ...options });
@@ -23,12 +33,12 @@ async function withServer(options, fn) {
 const mockStores = [
   {
     name: "tienda-a",
-    search: async (query) => ({
+    search: async (query, game) => ({
       store: "tienda-a",
       query,
       results: [
-        { name: "Juego X PS5", price: 49990, currency: "CLP", url: "https://a.com/x", seller: "Vendedor A" },
-        { name: "Juego X Edición", price: 59990, currency: "CLP", url: "https://a.com/x2", seller: "Vendedor A" },
+        { name: `${game.name} ${game.platform}`, price: 49990, currency: "CLP", url: "https://a.com/x", seller: "Vendedor A" },
+        { name: `${game.name} Edición`, price: 59990, currency: "CLP", url: "https://a.com/x2", seller: "Vendedor A" },
       ],
       scrapedAt: new Date().toISOString(),
       success: true,
@@ -36,11 +46,11 @@ const mockStores = [
   },
   {
     name: "tienda-b",
-    search: async (query) => ({
+    search: async (query, game) => ({
       store: "tienda-b",
       query,
       results: [
-        { name: "Juego X", price: 44990, currency: "CLP", url: "https://b.com/x", seller: "Tienda B" },
+        { name: game.name, price: 44990, currency: "CLP", url: "https://b.com/x", seller: "Tienda B" },
       ],
       scrapedAt: new Date().toISOString(),
       success: true,
@@ -167,5 +177,249 @@ test("POST /api/update-all actualiza el catálogo y rutas inexistentes devuelven
 
     const notFound = await fetch(`${baseUrl}/no-existe`);
     assert.equal(notFound.status, 404);
+  });
+});
+
+test("TodoJuegos normaliza consultas sin tildes ni plataforma y parsea HTML filtrando por plataforma", () => {
+  assert.equal(
+    buildTodoJuegosQuery("God of War Ragnarök PS5", {
+      name: "God of War Ragnarök",
+      platform: "PS5",
+    }),
+    "God of War Ragnarok"
+  );
+  assert.equal(buildTodoJuegosQuery("Ghost of Yotei PS5"), "Ghost of Yotei");
+
+  const sampleHtml = `
+    <table width="100%">
+      <tr><td colspan="3"><hr></td></tr>
+      <tr>
+        <td><a href="//www.todojuegos.cl/Productos/PS5/Ghost-of-Yotei-Complete-Edition/"><img src="//www.todojuegos.cl/Productos/_mediaProd/34462/ghost.png" /></a></td>
+        <td>Juegos&nbsp;PlayStation 5 <br><a href="//www.todojuegos.cl/Productos/PS5/Ghost-of-Yotei-Complete-Edition/"><span>Ghost Of Yotei</span> Complete Edition</a></td>
+        <td><span>$ 72.000</span></td>
+      </tr>
+      <tr>
+        <td><a href="//www.todojuegos.cl/Productos/PS4/Ghost-of-Tsushima/"><img src="//www.todojuegos.cl/Productos/_mediaProd/1/ps4.png" /></a></td>
+        <td>Juegos&nbsp;PlayStation 4 <br><a href="//www.todojuegos.cl/Productos/PS4/Ghost-of-Tsushima/">Ghost Of Tsushima</a></td>
+        <td><span>$ 29.000</span></td>
+      </tr>
+      <tr>
+        <td><a href="//www.todojuegos.cl/Productos/PS5/[USADO]-Ghost-of-Yotei/"><img src="//www.todojuegos.cl/Productos/_mediaProd/33092/usado.png" /></a></td>
+        <td>Juegos&nbsp;PlayStation 5 <br><a href="//www.todojuegos.cl/Productos/PS5/[USADO]-Ghost-of-Yotei/">[Usado] <span>Ghost Of Yotei</span></a></td>
+        <td><span>$ 49.000</span></td>
+      </tr>
+    </table>
+  `;
+
+  const ps5Results = parseTodoJuegosHtml(sampleHtml, "PS5");
+  assert.equal(ps5Results.length, 2);
+  assert.equal(ps5Results[0].name, "Ghost Of Yotei Complete Edition");
+  assert.equal(ps5Results[0].price, 72000);
+  assert.equal(
+    ps5Results[0].url,
+    "https://www.todojuegos.cl/Productos/PS5/Ghost-of-Yotei-Complete-Edition/"
+  );
+  assert.equal(
+    ps5Results[0].image,
+    "https://www.todojuegos.cl/Productos/_mediaProd/34462/ghost.png"
+  );
+  assert.equal(ps5Results[1].name, "[Usado] Ghost Of Yotei");
+  assert.equal(ps5Results[1].price, 49000);
+
+  const allResults = parseTodoJuegosHtml(sampleHtml);
+  assert.equal(allResults.length, 3);
+});
+
+test("buildSearchCandidates genera variantes deduplicadas desde nombre, aliases y reglas", () => {
+  const candidates = buildSearchCandidates({
+    name: "Alan Wake 2 Deluxe Edition",
+    platform: "PS5",
+    aliases: ["Alan Wake II", "alan wake 2 deluxe edition"],
+  });
+
+  assert.deepEqual(candidates, [
+    "Alan Wake 2 Deluxe Edition PS5",
+    "Alan Wake II PS5",
+    "Alan Wake II Deluxe Edition PS5",
+  ]);
+
+  const spiderVariants = generateTitleVariants("Spider-Man 2");
+  assert.ok(spiderVariants.includes("Spider-Man II"));
+  assert.ok(spiderVariants.includes("SpiderMan 2"));
+  assert.ok(spiderVariants.includes("Spider Man 2"));
+
+  const gowVariants = generateTitleVariants("God of War Ragnarök");
+  assert.ok(gowVariants.includes("God of War Ragnarok"));
+});
+
+test("POST /api/games/:id/update aplica fallback secuencial en aliases y corta en el primer acierto o error", async () => {
+  const calls = { okStore: [], fallbackStore: [], failingStore: [] };
+  const catalog = [
+    {
+      id: 20,
+      name: "Alan Wake 2 Deluxe Edition",
+      platform: "PS5",
+      aliases: ["Alan Wake II"],
+    },
+  ];
+
+  const stores = [
+    {
+      name: "tienda-directa",
+      search: async (query) => {
+        calls.okStore.push(query);
+        return {
+          store: "tienda-directa",
+          query,
+          results: [
+            { name: "Alan Wake II Deluxe Edition PS5", price: 69990, url: "https://ok.cl/aw2" },
+          ],
+          success: true,
+        };
+      },
+    },
+    {
+      name: "tienda-fallback",
+      search: async (query) => {
+        calls.fallbackStore.push(query);
+        if (query === "Alan Wake II PS5") {
+          return {
+            store: "tienda-fallback",
+            query,
+            results: [{ name: "Alan Wake II", price: 43000, url: "https://fb.cl/aw2" }],
+            success: true,
+          };
+        }
+        return { store: "tienda-fallback", query, results: [], success: true };
+      },
+    },
+    {
+      name: "tienda-error",
+      search: async (query) => {
+        calls.failingStore.push(query);
+        return {
+          store: "tienda-error",
+          query,
+          results: [],
+          error: "Timeout",
+          success: false,
+        };
+      },
+    },
+  ];
+
+  await withServer({ catalog, prices: new Map(), updates: new Map(), stores }, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/games/20/update`, { method: "POST" });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+
+    assert.equal(body.data.successfulCount, 2);
+    assert.deepEqual(calls.okStore, ["Alan Wake 2 Deluxe Edition PS5"]);
+    assert.deepEqual(calls.fallbackStore, [
+      "Alan Wake 2 Deluxe Edition PS5",
+      "Alan Wake II PS5",
+    ]);
+    assert.deepEqual(calls.failingStore, ["Alan Wake 2 Deluxe Edition PS5"]);
+
+    const fbResult = body.data.results.find((r) => r.store === "tienda-fallback");
+    assert.equal(fbResult.query, "Alan Wake II PS5");
+    assert.equal(fbResult.bestPrice, 43000);
+    assert.equal(fbResult.results[0].condition, "new");
+    assert.equal(fbResult.results[0].conditionLabel, null);
+  });
+});
+
+test("filterRelevantResults descarta relleno y ediciones distintas pero conserva usados", () => {
+  const aw2 = { name: "Alan Wake 2 Deluxe Edition", platform: "PS5" };
+  const aw2Filtered = filterRelevantResults(
+    [
+      { name: "Astro Royale 2", price: 10560 },
+      { name: "Consola PS5 HW Digital GT7 A", price: 699990 },
+      { name: "Alan Wake Remastered PS5", price: 24990 },
+      { name: "Alan Wake II Collector's Edition", price: 120000 },
+      { name: "Alan Wake II Deluxe Edition", price: 43000 },
+    ],
+    aw2,
+    "Alan Wake II PS5"
+  );
+  assert.deepEqual(
+    aw2Filtered.map((r) => r.name),
+    ["Alan Wake II Deluxe Edition"]
+  );
+
+  const ghost = { name: "Ghost of Yotei", platform: "PS5" };
+  const ghostFiltered = filterRelevantResults(
+    [
+      { name: "Ghost of Tsushima Director's Cut PS5", price: 59990 },
+      { name: "POP Games: Ghost of Yotei- Atsu", price: 16990 },
+      { name: "PS5 GHOST OF YOTEI COMPLETE EDITION", price: 49990 },
+      { name: "PS5 Ghost of Yotei", price: 69990 },
+      { name: "[Usado] Ghost Of Yotei", price: 49000 },
+    ],
+    ghost,
+    "Ghost of Yotei PS5"
+  );
+  assert.deepEqual(
+    ghostFiltered.map((r) => r.name),
+    ["PS5 Ghost of Yotei", "[Usado] Ghost Of Yotei"]
+  );
+
+  const deathStranding = { name: "Death Stranding", platform: "PS4" };
+  const dsFiltered = filterRelevantResults(
+    [
+      { name: "Death Stranding Director's Cut", price: 39990 },
+      { name: "Death Stranding PS4", price: 19990 },
+    ],
+    deathStranding,
+    "Death Stranding PS4"
+  );
+  assert.deepEqual(
+    dsFiltered.map((r) => r.name),
+    ["Death Stranding PS4"]
+  );
+
+  const spider = { name: "Spider-Man 2", platform: "PS5" };
+  const spiderFiltered = filterRelevantResults(
+    [
+      { name: "Spider-Man Miles Morales PS5", price: 17990 },
+      { name: "Spider-Man 2 PS4", price: 29990 },
+      { name: "Consola Switch 2 + Mario Kart World", price: 649990 },
+      { name: "Juego Marvels SPIDERMAN 2 PS5 Std", price: 26990 },
+    ],
+    spider,
+    "Spider-Man 2 PS5"
+  );
+  assert.deepEqual(
+    spiderFiltered.map((r) => r.name),
+    ["Juego Marvels SPIDERMAN 2 PS5 Std"]
+  );
+
+  const gow = { name: "God of War Ragnarök", platform: "PS5" };
+  const gowFiltered = filterRelevantResults(
+    [
+      { name: "Control Inalámbrico DualSense PlayStation 5 GOD OF WAR RAGNAROK Reacondicionado", price: 116990 },
+      { name: "God Of War Ragnarok Ps5", price: 26990 },
+    ],
+    gow,
+    "God of War Ragnarök PS5"
+  );
+  assert.deepEqual(
+    gowFiltered.map((r) => r.name),
+    ["God Of War Ragnarok Ps5"]
+  );
+});
+
+test("detectItemCondition identifica productos nuevos, usados y reacondicionados", () => {
+  assert.deepEqual(detectItemCondition("PS5 Ghost of Yotei"), {
+    condition: "new",
+    conditionLabel: null,
+  });
+  assert.deepEqual(detectItemCondition("[Usado] Ghost Of Yotei"), {
+    condition: "used",
+    conditionLabel: "Usado",
+  });
+  assert.deepEqual(detectItemCondition("God of War PS5 Reacondicionado"), {
+    condition: "refurbished",
+    conditionLabel: "Reacondicionado",
   });
 });
