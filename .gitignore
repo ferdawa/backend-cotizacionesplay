@@ -2,3 +2,7 @@ node_modules/
 .env
 *.png
 !public/**/*.png
+api-cotizacionesplay/data/
+*.sqlite
+*.sqlite-*
+*.db

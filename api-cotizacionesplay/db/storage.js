@@ -1,0 +1,645 @@
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { DatabaseSync } from "node:sqlite";
+import pg from "pg";
+
+const { Pool } = pg;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const DEFAULT_SQLITE_PATH = path.resolve(
+  __dirname,
+  "..",
+  "data",
+  "cotizaciones.sqlite"
+);
+
+/**
+ * Normaliza los registros de historial a partir de las tiendas con resultados.
+ */
+export function extractHistoryRecords(gameId, successfulStores, recordedAtMs) {
+  if (!Array.isArray(successfulStores) || successfulStores.length === 0) {
+    return [];
+  }
+
+  return successfulStores
+    .map((storeEntry) => {
+      const validResults = Array.isArray(storeEntry.results)
+        ? storeEntry.results
+            .filter((r) => typeof r?.price === "number" && r.price > 0)
+            .sort((a, b) => a.price - b.price)
+        : [];
+
+      const bestOffer = validResults[0] || null;
+      const bestPrice =
+        typeof storeEntry.bestPrice === "number" && storeEntry.bestPrice > 0
+          ? storeEntry.bestPrice
+          : bestOffer?.price;
+
+      if (!bestPrice || bestPrice <= 0) {
+        return null;
+      }
+
+      const bestNewOffer =
+        validResults.find((r) => (r.condition || "new") === "new") || null;
+
+      return {
+        gameId,
+        store: storeEntry.store,
+        bestPrice: Math.round(bestPrice),
+        bestNewPrice: bestNewOffer ? Math.round(bestNewOffer.price) : null,
+        currency: bestOffer?.currency || "CLP",
+        offersCount: validResults.length || 1,
+        bestOfferName: bestOffer?.name || null,
+        bestOfferUrl: bestOffer?.url || null,
+        condition: bestOffer?.condition || "new",
+        recordedAt: recordedAtMs,
+      };
+    })
+    .filter(Boolean);
+}
+
+/**
+ * Normaliza parámetros de consulta del historial.
+ */
+export function normalizeHistoryQuery({
+  store,
+  days,
+  limit,
+  order,
+} = {}) {
+  const normalizedStore =
+    typeof store === "string" && store.trim() ? store.trim().toLowerCase() : null;
+
+  const parsedDays = Number(days);
+  const sinceMs =
+    Number.isFinite(parsedDays) && parsedDays > 0
+      ? Date.now() - parsedDays * 24 * 60 * 60 * 1000
+      : null;
+
+  const parsedLimit = Number(limit);
+  const normalizedLimit =
+    Number.isInteger(parsedLimit) && parsedLimit > 0
+      ? Math.min(parsedLimit, 1000)
+      : 200;
+
+  const normalizedOrder =
+    typeof order === "string" && order.toLowerCase() === "desc" ? "desc" : "asc";
+
+  return {
+    store: normalizedStore,
+    sinceMs,
+    limit: normalizedLimit,
+    order: normalizedOrder,
+  };
+}
+
+function formatHistoryRow(row) {
+  return {
+    id: Number(row.id),
+    gameId: Number(row.game_id ?? row.gameId),
+    store: row.store,
+    bestPrice: Number(row.best_price ?? row.bestPrice),
+    bestNewPrice:
+      row.best_new_price != null
+        ? Number(row.best_new_price)
+        : row.bestNewPrice ?? null,
+    currency: row.currency || "CLP",
+    offersCount: Number(row.offers_count ?? row.offersCount ?? 1),
+    bestOfferName: row.best_offer_name ?? row.bestOfferName ?? null,
+    bestOfferUrl: row.best_offer_url ?? row.bestOfferUrl ?? null,
+    condition: row.condition || "new",
+    recordedAt: new Date(Number(row.recorded_at ?? row.recordedAt)).toISOString(),
+  };
+}
+
+function toSummaryItem(formattedEntry) {
+  if (!formattedEntry) return null;
+  return {
+    price: formattedEntry.bestPrice,
+    store: formattedEntry.store,
+    condition: formattedEntry.condition,
+    bestOfferName: formattedEntry.bestOfferName,
+    bestOfferUrl: formattedEntry.bestOfferUrl,
+    recordedAt: formattedEntry.recordedAt,
+  };
+}
+
+/**
+ * Calcula resumen estadístico a partir de todas las entradas que cumplen el filtro.
+ */
+export function buildHistorySummary(allFormattedEntries, latestPrices = []) {
+  const currentOffers = Array.isArray(latestPrices)
+    ? latestPrices
+        .map((entry) => entry?.bestPrice)
+        .filter((price) => typeof price === "number" && price > 0)
+    : [];
+
+  const currentBestPrice =
+    currentOffers.length > 0 ? Math.min(...currentOffers) : null;
+
+  if (!allFormattedEntries || allFormattedEntries.length === 0) {
+    return {
+      entriesCount: 0,
+      currentBestPrice,
+      lowestEver: null,
+      highestEver: null,
+      lowestNewEver: null,
+    };
+  }
+
+  let lowest = allFormattedEntries[0];
+  let highest = allFormattedEntries[0];
+  let lowestNew = null;
+
+  for (const entry of allFormattedEntries) {
+    if (entry.bestPrice < lowest.bestPrice) {
+      lowest = entry;
+    }
+    if (entry.bestPrice > highest.bestPrice) {
+      highest = entry;
+    }
+    if (
+      typeof entry.bestNewPrice === "number" &&
+      (!lowestNew || entry.bestNewPrice < lowestNew.bestNewPrice)
+    ) {
+      lowestNew = entry;
+    }
+  }
+
+  return {
+    entriesCount: allFormattedEntries.length,
+    currentBestPrice,
+    lowestEver: toSummaryItem(lowest),
+    highestEver: toSummaryItem(highest),
+    lowestNewEver: lowestNew
+      ? {
+          price: lowestNew.bestNewPrice,
+          store: lowestNew.store,
+          recordedAt: lowestNew.recordedAt,
+        }
+      : null,
+  };
+}
+
+function safeParsePrices(rawJson) {
+  if (Array.isArray(rawJson)) return rawJson;
+  if (typeof rawJson !== "string") return [];
+  try {
+    const parsed = JSON.parse(rawJson);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Adaptador en memoria compatible con Maps existentes (útil para tests unitarios).
+ */
+export function createMemoryStorage({
+  prices = new Map(),
+  updates = new Map(),
+  history = [],
+} = {}) {
+  let nextId = history.length + 1;
+
+  return {
+    kind: "memory",
+    async init() {},
+    async close() {},
+    async getAllGameStates() {
+      const states = new Map();
+      const gameIds = new Set([...prices.keys(), ...updates.keys()]);
+      for (const gameId of gameIds) {
+        states.set(gameId, {
+          prices: prices.get(gameId) || [],
+          lastUpdate: updates.get(gameId) ?? null,
+        });
+      }
+      return states;
+    },
+    async getGameState(gameId) {
+      return {
+        prices: prices.get(gameId) || [],
+        lastUpdate: updates.get(gameId) ?? null,
+      };
+    },
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+      prices.set(gameId, successfulStores);
+      updates.set(gameId, updatedAtMs);
+
+      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      for (const record of records) {
+        history.push({
+          id: nextId++,
+          ...record,
+        });
+      }
+    },
+    async getPriceHistory(gameId, rawQuery = {}) {
+      const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+      const matching = history
+        .filter((item) => {
+          if (item.gameId !== gameId) return false;
+          if (store && item.store.toLowerCase() !== store) return false;
+          if (sinceMs !== null && item.recordedAt < sinceMs) return false;
+          return true;
+        })
+        .map(formatHistoryRow);
+
+      const sorted = [...matching].sort((a, b) => {
+        const diff = new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime();
+        if (diff !== 0) return order === "desc" ? -diff : diff;
+        return order === "desc" ? b.id - a.id : a.id - b.id;
+      });
+
+      const latestPrices = prices.get(gameId) || [];
+      return {
+        history: sorted.slice(0, limit),
+        summary: buildHistorySummary(matching, latestPrices),
+      };
+    },
+  };
+}
+
+/**
+ * Persistencia local con SQLite nativo de Node.js (node:sqlite).
+ */
+export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
+  let db = null;
+  let initPromise = null;
+
+  function ensureDb() {
+    if (!db) {
+      if (filePath !== ":memory:") {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      }
+      db = new DatabaseSync(filePath);
+      if (filePath !== ":memory:") {
+        db.exec("PRAGMA journal_mode = WAL;");
+      }
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS game_snapshots (
+          game_id INTEGER PRIMARY KEY,
+          prices_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS price_history (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          game_id INTEGER NOT NULL,
+          store TEXT NOT NULL,
+          best_price INTEGER NOT NULL,
+          best_new_price INTEGER,
+          currency TEXT NOT NULL DEFAULT 'CLP',
+          offers_count INTEGER NOT NULL DEFAULT 1,
+          best_offer_name TEXT,
+          best_offer_url TEXT,
+          condition TEXT NOT NULL DEFAULT 'new',
+          recorded_at INTEGER NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_price_history_game_time
+          ON price_history (game_id, recorded_at, id);
+      `);
+    }
+    return db;
+  }
+
+  return {
+    kind: "sqlite",
+    filePath,
+    async init() {
+      if (!initPromise) {
+        initPromise = Promise.resolve().then(() => {
+          ensureDb();
+        });
+      }
+      return initPromise;
+    },
+    async close() {
+      if (db) {
+        db.close();
+        db = null;
+        initPromise = null;
+      }
+    },
+    async getAllGameStates() {
+      const database = ensureDb();
+      const rows = database
+        .prepare("SELECT game_id, prices_json, updated_at FROM game_snapshots")
+        .all();
+
+      const states = new Map();
+      for (const row of rows) {
+        states.set(Number(row.game_id), {
+          prices: safeParsePrices(row.prices_json),
+          lastUpdate: Number(row.updated_at),
+        });
+      }
+      return states;
+    },
+    async getGameState(gameId) {
+      const database = ensureDb();
+      const row = database
+        .prepare(
+          "SELECT prices_json, updated_at FROM game_snapshots WHERE game_id = ?"
+        )
+        .get(gameId);
+
+      if (!row) {
+        return { prices: [], lastUpdate: null };
+      }
+
+      return {
+        prices: safeParsePrices(row.prices_json),
+        lastUpdate: Number(row.updated_at),
+      };
+    },
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+      const database = ensureDb();
+      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      const pricesJson = JSON.stringify(successfulStores);
+
+      const upsertSnapshot = database.prepare(`
+        INSERT INTO game_snapshots (game_id, prices_json, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(game_id) DO UPDATE SET
+          prices_json = excluded.prices_json,
+          updated_at = excluded.updated_at
+      `);
+
+      const insertHistory = database.prepare(`
+        INSERT INTO price_history (
+          game_id, store, best_price, best_new_price, currency,
+          offers_count, best_offer_name, best_offer_url, condition, recorded_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      database.exec("BEGIN");
+      try {
+        upsertSnapshot.run(gameId, pricesJson, updatedAtMs);
+        for (const rec of records) {
+          insertHistory.run(
+            rec.gameId,
+            rec.store,
+            rec.bestPrice,
+            rec.bestNewPrice,
+            rec.currency,
+            rec.offersCount,
+            rec.bestOfferName,
+            rec.bestOfferUrl,
+            rec.condition,
+            rec.recordedAt
+          );
+        }
+        database.exec("COMMIT");
+      } catch (err) {
+        database.exec("ROLLBACK");
+        throw err;
+      }
+    },
+    async getPriceHistory(gameId, rawQuery = {}) {
+      const database = ensureDb();
+      const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+
+      const conditions = ["game_id = ?"];
+      const params = [gameId];
+
+      if (store) {
+        conditions.push("LOWER(store) = ?");
+        params.push(store);
+      }
+      if (sinceMs !== null) {
+        conditions.push("recorded_at >= ?");
+        params.push(sinceMs);
+      }
+
+      const whereClause = conditions.join(" AND ");
+      const direction = order === "desc" ? "DESC" : "ASC";
+
+      const allRows = database
+        .prepare(
+          `SELECT * FROM price_history WHERE ${whereClause} ORDER BY recorded_at ${direction}, id ${direction}`
+        )
+        .all(...params);
+
+      const formattedAll = allRows.map(formatHistoryRow);
+      const snapshotRow = database
+        .prepare("SELECT prices_json FROM game_snapshots WHERE game_id = ?")
+        .get(gameId);
+      const latestPrices = snapshotRow ? safeParsePrices(snapshotRow.prices_json) : [];
+
+      return {
+        history: formattedAll.slice(0, limit),
+        summary: buildHistorySummary(formattedAll, latestPrices),
+      };
+    },
+  };
+}
+
+function resolvePostgresSsl(connectionString, explicitSsl) {
+  if (explicitSsl !== undefined) return explicitSsl;
+  if (!connectionString) return false;
+  if (
+    connectionString.includes("sslmode=disable") ||
+    connectionString.includes("localhost") ||
+    connectionString.includes("127.0.0.1")
+  ) {
+    return false;
+  }
+  return { rejectUnauthorized: false };
+}
+
+/**
+ * Persistencia externa con PostgreSQL (ideal para Render / Neon / Supabase).
+ */
+export function createPostgresStorage({
+  connectionString = process.env.DATABASE_URL,
+  ssl,
+  pool: customPool,
+} = {}) {
+  const pool =
+    customPool ||
+    new Pool({
+      connectionString,
+      ssl: resolvePostgresSsl(connectionString, ssl),
+    });
+
+  let initPromise = null;
+
+  async function ensureInit() {
+    if (!initPromise) {
+      initPromise = (async () => {
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS game_snapshots (
+            game_id INTEGER PRIMARY KEY,
+            prices_json JSONB NOT NULL,
+            updated_at BIGINT NOT NULL
+          );
+
+          CREATE TABLE IF NOT EXISTS price_history (
+            id SERIAL PRIMARY KEY,
+            game_id INTEGER NOT NULL,
+            store TEXT NOT NULL,
+            best_price INTEGER NOT NULL,
+            best_new_price INTEGER,
+            currency TEXT NOT NULL DEFAULT 'CLP',
+            offers_count INTEGER NOT NULL DEFAULT 1,
+            best_offer_name TEXT,
+            best_offer_url TEXT,
+            condition TEXT NOT NULL DEFAULT 'new',
+            recorded_at BIGINT NOT NULL
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_price_history_game_time
+            ON price_history (game_id, recorded_at, id);
+        `);
+      })();
+    }
+    return initPromise;
+  }
+
+  return {
+    kind: "postgres",
+    async init() {
+      return ensureInit();
+    },
+    async close() {
+      await pool.end();
+      initPromise = null;
+    },
+    async getAllGameStates() {
+      await ensureInit();
+      const { rows } = await pool.query(
+        "SELECT game_id, prices_json, updated_at FROM game_snapshots"
+      );
+      const states = new Map();
+      for (const row of rows) {
+        states.set(Number(row.game_id), {
+          prices: safeParsePrices(row.prices_json),
+          lastUpdate: Number(row.updated_at),
+        });
+      }
+      return states;
+    },
+    async getGameState(gameId) {
+      await ensureInit();
+      const { rows } = await pool.query(
+        "SELECT prices_json, updated_at FROM game_snapshots WHERE game_id = $1",
+        [gameId]
+      );
+      if (rows.length === 0) {
+        return { prices: [], lastUpdate: null };
+      }
+      return {
+        prices: safeParsePrices(rows[0].prices_json),
+        lastUpdate: Number(rows[0].updated_at),
+      };
+    },
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+      await ensureInit();
+      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      const client = await pool.connect();
+
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          `
+          INSERT INTO game_snapshots (game_id, prices_json, updated_at)
+          VALUES ($1, $2::jsonb, $3)
+          ON CONFLICT (game_id) DO UPDATE SET
+            prices_json = EXCLUDED.prices_json,
+            updated_at = EXCLUDED.updated_at
+          `,
+          [gameId, JSON.stringify(successfulStores), updatedAtMs]
+        );
+
+        for (const rec of records) {
+          await client.query(
+            `
+            INSERT INTO price_history (
+              game_id, store, best_price, best_new_price, currency,
+              offers_count, best_offer_name, best_offer_url, condition, recorded_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            `,
+            [
+              rec.gameId,
+              rec.store,
+              rec.bestPrice,
+              rec.bestNewPrice,
+              rec.currency,
+              rec.offersCount,
+              rec.bestOfferName,
+              rec.bestOfferUrl,
+              rec.condition,
+              rec.recordedAt,
+            ]
+          );
+        }
+
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+    async getPriceHistory(gameId, rawQuery = {}) {
+      await ensureInit();
+      const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+
+      const conditions = ["game_id = $1"];
+      const params = [gameId];
+      let paramIdx = 2;
+
+      if (store) {
+        conditions.push(`LOWER(store) = $${paramIdx++}`);
+        params.push(store);
+      }
+      if (sinceMs !== null) {
+        conditions.push(`recorded_at >= $${paramIdx++}`);
+        params.push(sinceMs);
+      }
+
+      const whereClause = conditions.join(" AND ");
+      const direction = order === "desc" ? "DESC" : "ASC";
+
+      const { rows } = await pool.query(
+        `SELECT * FROM price_history WHERE ${whereClause} ORDER BY recorded_at ${direction}, id ${direction}`,
+        params
+      );
+
+      const formattedAll = rows.map(formatHistoryRow);
+      const { rows: snapRows } = await pool.query(
+        "SELECT prices_json FROM game_snapshots WHERE game_id = $1",
+        [gameId]
+      );
+      const latestPrices =
+        snapRows.length > 0 ? safeParsePrices(snapRows[0].prices_json) : [];
+
+      return {
+        history: formattedAll.slice(0, limit),
+        summary: buildHistorySummary(formattedAll, latestPrices),
+      };
+    },
+  };
+}
+
+/**
+ * Crea el backend de persistencia según variables de entorno:
+ * - Si DATABASE_URL está definida -> PostgreSQL
+ * - De lo contrario -> SQLite local (SQLITE_PATH o data/cotizaciones.sqlite)
+ */
+export function createStorageFromEnv() {
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (databaseUrl) {
+    return createPostgresStorage({ connectionString: databaseUrl });
+  }
+
+  const sqlitePath = process.env.SQLITE_PATH?.trim() || DEFAULT_SQLITE_PATH;
+  return createSqliteStorage({ filePath: sqlitePath });
+}

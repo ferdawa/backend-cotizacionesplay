@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "API para cotizar precios de videojuegos PS4/PS5 en Chile",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "start": "node api-cotizacionesplay/server.js",
     "dev": "node --watch api-cotizacionesplay/server.js",
@@ -12,6 +15,7 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.0",
+    "pg": "^8.23.1",
     "puppeteer": "^25.19.0",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2"

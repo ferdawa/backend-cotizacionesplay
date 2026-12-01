@@ -20,16 +20,14 @@ export const games = [
     name: "God of War Ragnarök",
     platform: "PS5",
     aliases: ["God of War Ragnarok"],
-    image:
-      "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400&h=600&fit=crop",
+    image: "/static/imagenes/PS5 God of war Ragnarok Cover.webp",
   },
   {
     id: 4,
     name: "Spider-Man 2",
     platform: "PS5",
     aliases: ["Marvel's Spider-Man 2"],
-    image:
-      "https://images.unsplash.com/photo-1531171673193-06a2b44c8e85?w=400&h=600&fit=crop",
+    image: "/static/imagenes/PS5 Spider Man 2 Cover.webp",
   },
 ];
 

@@ -9,14 +9,17 @@ API REST en Node.js y Express para cotizar y comparar precios de videojuegos PS4
   - **Falabella**: búsqueda liviana con `fetch` extrayendo el estado `__NEXT_DATA__` (sin navegador).
   - **Weplay**: búsqueda con `puppeteer-extra` + `puppeteer-extra-plugin-stealth` sobre la página de resultados.
   - **TodoJuegos**: búsqueda liviana con `fetch` sobre `buscador_ajax.asp`, parseando la tabla HTML y filtrando por plataforma.
-- **Caché en memoria y cooldown**: guarda los últimos precios encontrados por juego y limita actualizaciones individuales con un cooldown de 5 minutos (`429 Too Many Requests`).
+- **Persistencia e historial de precios**: guarda los últimos precios y cooldowns entre reinicios usando SQLite local (`node:sqlite`) o PostgreSQL (`DATABASE_URL` para producción en Render), además de registrar un historial por tienda para calcular mínimos y máximos históricos.
+- **Auto-actualización en segundo plano**: al arrancar el servidor actualiza automáticamente solo los juegos sin datos o cuyo caché superó el TTL (`PRICE_TTL_MINUTES`), y ejecuta refrescos periódicos configurables (`AUTO_UPDATE_INTERVAL_MINUTES`).
+- **Cooldown por juego**: limita actualizaciones manuales individuales con un cooldown de 5 minutos (`429 Too Many Requests`), persistido entre reinicios.
 - **Archivos estáticos**: sirve imágenes de portada desde `/static`.
-- **Suite de tests integrada**: pruebas de endpoints y lógica de negocio usando `node:test` con tiendas mockeadas.
+- **Suite de tests integrada**: pruebas de endpoints, persistencia, historial, scheduler y lógica de negocio usando `node:test` con tiendas mockeadas.
 
 ## 🛠️ Requisitos
 
-- **Node.js 18+** (probado con Node v24; requiere `fetch` nativo, `AbortSignal.timeout`, `--watch` y `node:test`)
+- **Node.js 22.13+** (probado con Node v24; usa `node:sqlite`, `fetch` nativo, `AbortSignal.timeout`, `--watch` y `node:test`)
 - **npm**
+- **PostgreSQL** (opcional en local; recomendado en producción vía `DATABASE_URL`)
 
 ## 🚀 Instalación y configuración
 
@@ -36,6 +39,16 @@ NODE_ENV=development
 
 # Opcional: ruta custom al ejecutable de Chrome para Puppeteer
 # PUPPETEER_EXECUTABLE_PATH=
+
+# Persistencia: si DATABASE_URL está definida usa PostgreSQL (recomendado en Render).
+# Si se omite, usa SQLite local (api-cotizacionesplay/data/cotizaciones.sqlite).
+# DATABASE_URL=postgres://usuario:password@host:5432/cotizaciones
+# SQLITE_PATH=
+
+# Auto-actualización de precios en segundo plano
+AUTO_UPDATE_ON_STARTUP=true
+AUTO_UPDATE_INTERVAL_MINUTES=360
+PRICE_TTL_MINUTES=360
 ```
 
 > `server.js` carga automáticamente `api-cotizacionesplay/.env` respecto a su propia ubicación, por lo que funciona tanto ejecutando desde la raíz como desde `api-cotizacionesplay/`.
@@ -55,6 +68,19 @@ npm test
 
 El servidor queda disponible por defecto en `http://localhost:3001`.
 
+## ☁️ Despliegue en Render
+
+La API de producción está desplegada como servicio web en Render:
+
+- **URL:** <https://backend-cotizacionesplay-fklg.onrender.com>
+- **Comando de inicio:** `npm start`
+- **Variable de entorno recomendada:** `NODE_ENV=production` y `DATABASE_URL` (PostgreSQL externo como Neon, Supabase o Render Postgres, ya que el disco local en Render gratuito es efímero entre reinicios/suspensiones).
+- **Puerto:** Render asigna `PORT` automáticamente; no fijes el puerto `10000` en el código ni en la configuración del servicio.
+
+Render debe construir desde la raíz de este repositorio, donde están `package.json` y `package-lock.json`. El endpoint `/` sirve como comprobación de salud y `/api/games` devuelve el catálogo.
+
+El frontend está publicado en Cloudflare Workers como Static Assets. La API habilita CORS mediante `cors()` para que el navegador pueda llamarla desde el dominio del frontend. La URL del backend se configura en el build del frontend con `REACT_APP_API_URL`; no es una variable de entorno que deba agregarse a Render.
+
 ## 📁 Estructura del proyecto
 
 ```text
@@ -64,7 +90,10 @@ backend-cotizacionesplay/
     ├── .env.example
     ├── server.js                  # App Express (createApp) y punto de entrada
     ├── db/
-    │   └── games.js               # Catálogo de juegos y caché en memoria (Map)
+    │   ├── games.js               # Catálogo de juegos
+    │   └── storage.js             # Persistencia SQLite / PostgreSQL e historial
+    ├── services/
+    │   └── priceUpdater.js        # Orquestación de scrapers, locks y scheduler
     ├── scrapers/
     │   ├── falabella.js           # Buscador con fetch (__NEXT_DATA__)
     │   ├── queries.js             # Generador de aliases y variantes por reglas
@@ -73,7 +102,8 @@ backend-cotizacionesplay/
     ├── public/
     │   └── static/imagenes/       # Portadas locales servidas en /static
     └── tests/
-        └── server.test.js         # Tests de endpoints con node:test
+        ├── server.test.js         # Tests de endpoints y scrapers con node:test
+        └── persistence.test.js    # Tests de SQLite, PostgreSQL, historial y scheduler
 ```
 
 ## 📡 API Endpoints
@@ -85,20 +115,35 @@ Health check y listado de endpoints disponibles.
 {
   "status": "online",
   "message": "API Cotizaciones Play",
+  "storage": "sqlite",
   "endpoints": {
     "games": "/api/games",
     "gameById": "/api/games/:id",
+    "gameHistory": "/api/games/:id/history",
     "updatePrices": "/api/games/:id/update",
-    "updateAll": "/api/update-all"
+    "updateAll": "/api/update-all",
+    "status": "/api/status"
   }
 }
 ```
 
 ### `GET /api/games`
-Devuelve todos los juegos del catálogo junto con sus precios cacheados (`prices`) y la fecha de última actualización (`lastUpdate`).
+Devuelve todos los juegos del catálogo junto con sus precios cacheados (`prices`), la fecha de última actualización (`lastUpdate`) y el próximo horario permitido (`nextUpdateAvailable`).
 
 ### `GET /api/games/:id`
 Devuelve el detalle de un juego específico por su ID numérico. Retorna `404` si el ID no existe o no es un entero válido.
+
+### `GET /api/games/:id/history`
+Devuelve el historial de precios registrado por tienda para el juego indicado junto con un resumen (`lowestEver`, `highestEver`, `lowestNewEver`, `currentBestPrice`).
+
+Parámetros de consulta opcionales:
+- `store`: filtra por tienda (ej. `falabella`, `weplay`, `todojuegos`).
+- `days`: filtra los últimos N días.
+- `limit`: máximo de registros a devolver (por defecto `200`, máximo `1000`).
+- `order`: `asc` (por defecto) o `desc`.
+
+### `GET /api/status`
+Devuelve el backend de almacenamiento activo (`sqlite` o `postgres`), estado del scheduler automático y resumen de la última actualización masiva.
 
 ### `POST /api/games/:id/update`
 Consulta todas las tiendas registradas para el juego indicado, ordena los resultados con precio de menor a mayor, actualiza la caché si hubo al menos una tienda con resultados y activa el cooldown de 5 minutos.
@@ -151,7 +196,7 @@ Si se solicita nuevamente antes de los 5 minutos, responde `429`:
 ```
 
 ### `POST /api/update-all`
-Recorre todos los juegos del catálogo secuencialmente (con una pausa de 2 segundos entre cada uno) para actualizar sus precios en caché. Pensado para ejecutarse desde un cron job.
+Recorre todos los juegos del catálogo secuencialmente (con una pausa de 2 segundos entre cada uno) para actualizar sus precios en caché e historial. Acepta `?onlyStale=true` para refrescar solo los juegos faltantes o vencidos según `PRICE_TTL_MINUTES`, y responde `409 Conflict` si ya hay una actualización masiva en curso.
 
 ### `GET /static/*`
 Sirve los archivos estáticos ubicados en `api-cotizacionesplay/public/static/`, por ejemplo:

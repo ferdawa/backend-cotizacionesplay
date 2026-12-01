@@ -3,15 +3,15 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
 import path from "path";
-import { games, pricesCache, lastUpdates } from "./db/games.js";
+import { games } from "./db/games.js";
+import {
+  createMemoryStorage,
+  createStorageFromEnv,
+} from "./db/storage.js";
+import { createPriceUpdater } from "./services/priceUpdater.js";
 import { searchFalabella } from "./scrapers/falabella.js";
 import { searchWeplay } from "./scrapers/weplay.js";
 import { searchTodoJuegos } from "./scrapers/todojuegos.js";
-import {
-  buildSearchCandidates,
-  detectItemCondition,
-  filterRelevantResults,
-} from "./scrapers/queries.js";
 
 // ES Modules dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -21,6 +21,8 @@ dotenv.config({ path: path.join(__dirname, ".env") });
 
 const PORT = process.env.PORT || 3001;
 const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutos
+const DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES = 360; // 6 horas
+const DEFAULT_PRICE_TTL_MS = DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES * 60 * 1000;
 
 /**
  * Cada tienda define su función de búsqueda.
@@ -32,87 +34,40 @@ const DEFAULT_STORES = [
   { name: "todojuegos", search: searchTodoJuegos },
 ];
 
-/**
- * Busca un juego en todas las tiendas probando candidatos en cascada
- * (nombre principal, aliases y variantes por reglas) hasta encontrar precios.
- */
-async function searchAllStores(game, stores) {
-  const candidates = buildSearchCandidates(game);
+function parseBooleanEnv(value, fallback) {
+  if (value === undefined || value === "") return fallback;
+  return !["false", "0", "no", "off"].includes(String(value).toLowerCase());
+}
 
-  const promises = stores.map(async (store) => {
-    const primaryQuery = candidates[0] || `${game.name} ${game.platform}`.trim();
-    const triedQueries = [];
+function parseNumberEnv(value, fallback) {
+  if (value === undefined || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
 
-    try {
-      for (const query of candidates) {
-        triedQueries.push(query);
-        const result = await store.search(query, game);
+function serializeGameWithState(game, state, cooldownMs, now = Date.now()) {
+  const cachedPrices = state?.prices || [];
+  const lastUpdate = state?.lastUpdate ?? null;
+  const nextUpdateAvailable =
+    lastUpdate && lastUpdate + cooldownMs > now
+      ? new Date(lastUpdate + cooldownMs).toISOString()
+      : null;
 
-        if (!result.success) {
-          return {
-            store: store.name,
-            success: false,
-            error: result.error || "Error al consultar la tienda",
-            query,
-            triedQueries,
-            results: [],
-          };
-        }
+  return {
+    ...game,
+    prices: cachedPrices,
+    lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
+    nextUpdateAvailable,
+  };
+}
 
-        const relevant = filterRelevantResults(
-          result.results || [],
-          game,
-          query
-        );
-        const withPrice = relevant.filter((r) => r.price > 0);
-        if (withPrice.length > 0) {
-          withPrice.sort((a, b) => a.price - b.price);
-
-          return {
-            store: store.name,
-            success: true,
-            query,
-            triedQueries,
-            results: withPrice.map((r) => {
-              const { condition, conditionLabel } = detectItemCondition(r.name);
-              return {
-                name: r.name,
-                seller: r.seller || store.name,
-                price: r.price,
-                currency: r.currency || "CLP",
-                url: r.url,
-                image: r.image,
-                condition,
-                conditionLabel,
-              };
-            }),
-            bestPrice: withPrice[0].price,
-            scrapedAt: result.scrapedAt,
-          };
-        }
-      }
-
-      return {
-        store: store.name,
-        success: true,
-        error: "Sin resultados con precio",
-        query: primaryQuery,
-        triedQueries,
-        results: [],
-      };
-    } catch (error) {
-      return {
-        store: store.name,
-        success: false,
-        error: error.message,
-        query: triedQueries.at(-1) || primaryQuery,
-        triedQueries,
-        results: [],
-      };
-    }
-  });
-
-  return Promise.all(promises);
+function findGameByParam(catalog, rawId) {
+  const gameId = Number(rawId);
+  if (!Number.isInteger(gameId)) return { gameId: null, game: undefined };
+  return {
+    gameId,
+    game: catalog.find((g) => g.id === gameId),
+  };
 }
 
 /**
@@ -120,13 +75,40 @@ async function searchAllStores(game, stores) {
  */
 export function createApp({
   catalog = games,
-  prices = pricesCache,
-  updates = lastUpdates,
+  prices,
+  updates,
+  storage,
   stores = DEFAULT_STORES,
   cooldownMs = DEFAULT_COOLDOWN_MS,
   betweenGamesDelayMs = 2000,
+  autoUpdateOnStartup = false,
+  autoUpdateIntervalMs = 0,
+  priceTtlMs = DEFAULT_PRICE_TTL_MS,
+  startupDelayMs = 1500,
 } = {}) {
   const app = express();
+  const resolvedStorage =
+    storage ||
+    createMemoryStorage({
+      prices: prices || new Map(),
+      updates: updates || new Map(),
+    });
+  const readyPromise = Promise.resolve(resolvedStorage.init());
+
+  const updater = createPriceUpdater({
+    catalog,
+    storage: resolvedStorage,
+    stores,
+    cooldownMs,
+    betweenGamesDelayMs,
+    autoUpdateOnStartup,
+    autoUpdateIntervalMs,
+    priceTtlMs,
+    startupDelayMs,
+  });
+
+  app.locals.storage = resolvedStorage;
+  app.locals.updater = updater;
 
   // Middleware
   app.use(cors());
@@ -148,28 +130,43 @@ export function createApp({
     res.json({
       status: "online",
       message: "API Cotizaciones Play",
+      storage: resolvedStorage.kind,
       endpoints: {
         games: "/api/games",
         gameById: "/api/games/:id",
+        gameHistory: "/api/games/:id/history",
         updatePrices: "/api/games/:id/update",
         updateAll: "/api/update-all",
+        status: "/api/status",
       },
     });
   });
 
-  // Obtener todos los juegos
-  app.get("/api/games", (req, res) => {
+  // Estado del almacenamiento y scheduler
+  app.get("/api/status", async (req, res) => {
     try {
-      const gamesWithPrices = catalog.map((game) => {
-        const cachedPrices = prices.get(game.id) || [];
-        const lastUpdate = updates.get(game.id);
-
-        return {
-          ...game,
-          prices: cachedPrices,
-          lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
-        };
+      await readyPromise;
+      res.json({
+        success: true,
+        data: updater.getStatus(),
       });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  });
+
+  // Obtener todos los juegos
+  app.get("/api/games", async (req, res) => {
+    try {
+      await readyPromise;
+      const states = await resolvedStorage.getAllGameStates();
+      const now = Date.now();
+      const gamesWithPrices = catalog.map((game) =>
+        serializeGameWithState(game, states.get(game.id), cooldownMs, now)
+      );
 
       res.json({
         success: true,
@@ -185,12 +182,10 @@ export function createApp({
   });
 
   // Obtener un juego específico
-  app.get("/api/games/:id", (req, res) => {
+  app.get("/api/games/:id", async (req, res) => {
     try {
-      const gameId = Number(req.params.id);
-      const game = Number.isInteger(gameId)
-        ? catalog.find((g) => g.id === gameId)
-        : undefined;
+      await readyPromise;
+      const { gameId, game } = findGameByParam(catalog, req.params.id);
 
       if (!game) {
         return res.status(404).json({
@@ -199,15 +194,46 @@ export function createApp({
         });
       }
 
-      const cachedPrices = prices.get(gameId) || [];
-      const lastUpdate = updates.get(gameId);
+      const state = await resolvedStorage.getGameState(gameId);
+
+      res.json({
+        success: true,
+        data: serializeGameWithState(game, state, cooldownMs),
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  });
+
+  // Obtener historial de precios de un juego
+  app.get("/api/games/:id/history", async (req, res) => {
+    try {
+      await readyPromise;
+      const { gameId, game } = findGameByParam(catalog, req.params.id);
+
+      if (!game) {
+        return res.status(404).json({
+          success: false,
+          error: "Juego no encontrado",
+        });
+      }
+
+      const { history, summary } = await resolvedStorage.getPriceHistory(
+        gameId,
+        req.query
+      );
 
       res.json({
         success: true,
         data: {
-          ...game,
-          prices: cachedPrices,
-          lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
+          gameId,
+          gameName: game.name,
+          platform: game.platform,
+          summary,
+          history,
         },
       });
     } catch (error) {
@@ -221,10 +247,8 @@ export function createApp({
   // Actualizar precios de un juego
   app.post("/api/games/:id/update", async (req, res) => {
     try {
-      const gameId = Number(req.params.id);
-      const game = Number.isInteger(gameId)
-        ? catalog.find((g) => g.id === gameId)
-        : undefined;
+      await readyPromise;
+      const { game } = findGameByParam(catalog, req.params.id);
 
       if (!game) {
         return res.status(404).json({
@@ -233,45 +257,27 @@ export function createApp({
         });
       }
 
-      // Verificar cooldown
-      const lastUpdate = updates.get(gameId);
-      const now = Date.now();
+      const outcome = await updater.updateGame(game, { checkCooldown: true });
 
-      if (lastUpdate && now - lastUpdate < cooldownMs) {
-        const remainingMs = cooldownMs - (now - lastUpdate);
-        const remainingMinutes = Math.ceil(remainingMs / 1000 / 60);
-
+      if (outcome.cooldownActive) {
+        const remainingMinutes = Math.ceil(outcome.remainingMs / 1000 / 60);
         return res.status(429).json({
           success: false,
           error: `Por favor espera ${remainingMinutes} minutos antes de actualizar nuevamente`,
-          remainingMs,
-          nextUpdateAvailable: new Date(lastUpdate + cooldownMs).toISOString(),
+          remainingMs: outcome.remainingMs,
+          nextUpdateAvailable: outcome.nextUpdateAvailable,
         });
       }
-
-      console.log(`\n🎮 Actualizando precios para: ${game.name}`);
-
-      const results = await searchAllStores(game, stores);
-      const successful = results.filter((r) => r.success && r.results.length > 0);
-
-      if (successful.length > 0) {
-        prices.set(gameId, successful);
-        updates.set(gameId, now);
-      }
-
-      console.log(
-        `✅ Actualización completada: ${successful.length}/${results.length} tiendas con resultados\n`
-      );
 
       res.json({
         success: true,
         data: {
-          gameId,
-          gameName: game.name,
-          results,
-          successfulCount: successful.length,
-          totalCount: results.length,
-          nextUpdateAvailable: new Date(now + cooldownMs).toISOString(),
+          gameId: outcome.gameId,
+          gameName: outcome.gameName,
+          results: outcome.results,
+          successfulCount: outcome.successfulCount,
+          totalCount: outcome.totalCount,
+          nextUpdateAvailable: outcome.nextUpdateAvailable,
         },
       });
     } catch (error) {
@@ -283,48 +289,28 @@ export function createApp({
     }
   });
 
-  // Actualizar todos los juegos (para cron job)
+  // Actualizar todos los juegos (manual o para cron job)
   app.post("/api/update-all", async (req, res) => {
     try {
-      console.log("\n🔄 Iniciando actualización masiva...\n");
+      await readyPromise;
+      const onlyStale = req.query.onlyStale === "true";
+      const outcome = await updater.updateCatalog({
+        onlyStale,
+        staleAfterMs: priceTtlMs,
+        trigger: "api",
+      });
 
-      const allResults = [];
-
-      for (let i = 0; i < catalog.length; i += 1) {
-        const game = catalog[i];
-        console.log(`\n📦 Procesando: ${game.name}`);
-
-        const results = await searchAllStores(game, stores);
-        const successful = results.filter(
-          (r) => r.success && r.results.length > 0
-        );
-
-        if (successful.length > 0) {
-          prices.set(game.id, successful);
-          updates.set(game.id, Date.now());
-        }
-
-        allResults.push({
-          gameId: game.id,
-          gameName: game.name,
-          storesWithResults: successful.length,
-          totalStores: results.length,
+      if (outcome.alreadyRunning) {
+        return res.status(409).json({
+          success: false,
+          error: "Ya hay una actualización masiva en curso",
         });
-
-        // Delay entre juegos para no sobrecargar
-        if (betweenGamesDelayMs > 0 && i < catalog.length - 1) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, betweenGamesDelayMs)
-          );
-        }
       }
-
-      console.log("\n✅ Actualización masiva completada\n");
 
       res.json({
         success: true,
         message: "Actualización masiva completada",
-        results: allResults,
+        results: outcome.results,
       });
     } catch (error) {
       console.error("❌ Error en actualización masiva:", error);
@@ -362,13 +348,56 @@ const isEntrypoint =
   process.argv[1] && path.resolve(process.argv[1]) === __filename;
 
 if (isEntrypoint) {
-  const app = createApp();
-  app.listen(PORT, () => {
+  const storage = createStorageFromEnv();
+  const autoUpdateOnStartup = parseBooleanEnv(
+    process.env.AUTO_UPDATE_ON_STARTUP,
+    true
+  );
+  const autoUpdateIntervalMinutes = parseNumberEnv(
+    process.env.AUTO_UPDATE_INTERVAL_MINUTES,
+    DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES
+  );
+  const priceTtlMinutes = parseNumberEnv(
+    process.env.PRICE_TTL_MINUTES,
+    autoUpdateIntervalMinutes > 0
+      ? autoUpdateIntervalMinutes
+      : DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES
+  );
+
+  await storage.init();
+
+  const app = createApp({
+    storage,
+    autoUpdateOnStartup,
+    autoUpdateIntervalMs: autoUpdateIntervalMinutes * 60 * 1000,
+    priceTtlMs: priceTtlMinutes * 60 * 1000,
+  });
+
+  const server = app.listen(PORT, () => {
     console.log(`\n🚀 Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`💾 Persistencia activa: ${storage.kind}`);
+    console.log(
+      `⏱️  Auto-actualización: startup=${autoUpdateOnStartup}, intervalo=${autoUpdateIntervalMinutes}m, TTL=${priceTtlMinutes}m`
+    );
     console.log(`📝 Endpoints disponibles:`);
     console.log(`   GET  /api/games`);
     console.log(`   GET  /api/games/:id`);
+    console.log(`   GET  /api/games/:id/history`);
+    console.log(`   GET  /api/status`);
     console.log(`   POST /api/games/:id/update`);
     console.log(`   POST /api/update-all\n`);
+
+    app.locals.updater.startScheduler();
   });
+
+  const shutdown = async (signal) => {
+    console.log(`\n🛑 Recibido ${signal}, cerrando servidor...`);
+    app.locals.updater.stopScheduler();
+    await new Promise((resolve) => server.close(resolve));
+    await storage.close();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 }

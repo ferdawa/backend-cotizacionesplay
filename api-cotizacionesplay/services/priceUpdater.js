@@ -1,0 +1,323 @@
+import {
+  buildSearchCandidates,
+  detectItemCondition,
+  filterRelevantResults,
+} from "../scrapers/queries.js";
+
+/**
+ * Busca un juego en todas las tiendas probando candidatos en cascada
+ * (nombre principal, aliases y variantes por reglas) hasta encontrar precios.
+ */
+export async function searchAllStores(game, stores) {
+  const candidates = buildSearchCandidates(game);
+
+  const promises = stores.map(async (store) => {
+    const primaryQuery = candidates[0] || `${game.name} ${game.platform}`.trim();
+    const triedQueries = [];
+
+    try {
+      for (const query of candidates) {
+        triedQueries.push(query);
+        const result = await store.search(query, game);
+
+        if (!result.success) {
+          return {
+            store: store.name,
+            success: false,
+            error: result.error || "Error al consultar la tienda",
+            query,
+            triedQueries,
+            results: [],
+          };
+        }
+
+        const relevant = filterRelevantResults(
+          result.results || [],
+          game,
+          query
+        );
+        const withPrice = relevant.filter((r) => r.price > 0);
+        if (withPrice.length > 0) {
+          withPrice.sort((a, b) => a.price - b.price);
+
+          return {
+            store: store.name,
+            success: true,
+            query,
+            triedQueries,
+            results: withPrice.map((r) => {
+              const { condition, conditionLabel } = detectItemCondition(r.name);
+              return {
+                name: r.name,
+                seller: r.seller || store.name,
+                price: r.price,
+                currency: r.currency || "CLP",
+                url: r.url,
+                image: r.image,
+                condition,
+                conditionLabel,
+              };
+            }),
+            bestPrice: withPrice[0].price,
+            scrapedAt: result.scrapedAt,
+          };
+        }
+      }
+
+      return {
+        store: store.name,
+        success: true,
+        error: "Sin resultados con precio",
+        query: primaryQuery,
+        triedQueries,
+        results: [],
+      };
+    } catch (error) {
+      return {
+        store: store.name,
+        success: false,
+        error: error.message,
+        query: triedQueries.at(-1) || primaryQuery,
+        triedQueries,
+        results: [],
+      };
+    }
+  });
+
+  return Promise.all(promises);
+}
+
+/**
+ * Orquesta actualizaciones manuales y automáticas con bloqueo de concurrencia
+ * y persistencia de snapshots + historial.
+ */
+export function createPriceUpdater({
+  catalog,
+  storage,
+  stores,
+  cooldownMs,
+  betweenGamesDelayMs = 2000,
+  autoUpdateOnStartup = false,
+  autoUpdateIntervalMs = 0,
+  priceTtlMs = 6 * 60 * 60 * 1000,
+  startupDelayMs = 1500,
+}) {
+  const inFlightGames = new Map();
+  let inFlightCatalog = null;
+  let startupTimer = null;
+  let intervalTimer = null;
+  let schedulerRunning = false;
+
+  const batchStatus = {
+    lastBatchAt: null,
+    lastBatchTrigger: null,
+    lastBatchError: null,
+    lastBatchSummary: null,
+  };
+
+  async function executeGameScrape(game) {
+    console.log(`\n🎮 Actualizando precios para: ${game.name}`);
+
+    const results = await searchAllStores(game, stores);
+    const successful = results.filter((r) => r.success && r.results.length > 0);
+    const now = Date.now();
+
+    if (successful.length > 0) {
+      await storage.saveGamePrices(game.id, successful, now);
+    }
+
+    console.log(
+      `✅ Actualización completada: ${successful.length}/${results.length} tiendas con resultados\n`
+    );
+
+    return {
+      cooldownActive: false,
+      gameId: game.id,
+      gameName: game.name,
+      results,
+      successfulCount: successful.length,
+      totalCount: results.length,
+      nextUpdateAvailable: new Date(now + cooldownMs).toISOString(),
+    };
+  }
+
+  async function updateGame(game, { checkCooldown = true } = {}) {
+    if (checkCooldown && !inFlightGames.has(game.id)) {
+      const state = await storage.getGameState(game.id);
+      const now = Date.now();
+      if (state.lastUpdate && now - state.lastUpdate < cooldownMs) {
+        const remainingMs = cooldownMs - (now - state.lastUpdate);
+        return {
+          cooldownActive: true,
+          remainingMs,
+          nextUpdateAvailable: new Date(
+            state.lastUpdate + cooldownMs
+          ).toISOString(),
+        };
+      }
+    }
+
+    if (inFlightGames.has(game.id)) {
+      return inFlightGames.get(game.id);
+    }
+
+    const promise = executeGameScrape(game).finally(() => {
+      inFlightGames.delete(game.id);
+    });
+
+    inFlightGames.set(game.id, promise);
+    return promise;
+  }
+
+  async function updateCatalog({
+    onlyStale = false,
+    staleAfterMs = priceTtlMs,
+    trigger = "manual",
+  } = {}) {
+    if (inFlightCatalog) {
+      return { alreadyRunning: true, results: [] };
+    }
+
+    const runPromise = (async () => {
+      console.log(
+        `\n🔄 Iniciando actualización masiva (${trigger}${
+          onlyStale ? ", solo desactualizados" : ""
+        })...\n`
+      );
+
+      const allResults = [];
+      let scrapedCount = 0;
+
+      for (const game of catalog) {
+        if (onlyStale) {
+          const state = await storage.getGameState(game.id);
+          if (
+            state.lastUpdate &&
+            Date.now() - state.lastUpdate < staleAfterMs
+          ) {
+            allResults.push({
+              gameId: game.id,
+              gameName: game.name,
+              skipped: true,
+              reason: "fresh",
+              storesWithResults: state.prices.length,
+              totalStores: stores.length,
+            });
+            continue;
+          }
+        }
+
+        if (scrapedCount > 0 && betweenGamesDelayMs > 0) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, betweenGamesDelayMs)
+          );
+        }
+
+        console.log(`\n📦 Procesando: ${game.name}`);
+        const outcome = await updateGame(game, { checkCooldown: false });
+        scrapedCount += 1;
+
+        allResults.push({
+          gameId: game.id,
+          gameName: game.name,
+          skipped: false,
+          storesWithResults: outcome.successfulCount,
+          totalStores: outcome.totalCount,
+        });
+      }
+
+      console.log("\n✅ Actualización masiva completada\n");
+
+      batchStatus.lastBatchAt = new Date().toISOString();
+      batchStatus.lastBatchTrigger = trigger;
+      batchStatus.lastBatchError = null;
+      batchStatus.lastBatchSummary = {
+        totalGames: catalog.length,
+        updatedGames: scrapedCount,
+        skippedGames: allResults.filter((r) => r.skipped).length,
+      };
+
+      return { alreadyRunning: false, results: allResults };
+    })();
+
+    inFlightCatalog = runPromise;
+
+    try {
+      return await runPromise;
+    } catch (error) {
+      batchStatus.lastBatchAt = new Date().toISOString();
+      batchStatus.lastBatchTrigger = trigger;
+      batchStatus.lastBatchError = error.message;
+      throw error;
+    } finally {
+      inFlightCatalog = null;
+    }
+  }
+
+  async function runBackgroundRefresh(trigger) {
+    try {
+      await updateCatalog({
+        onlyStale: true,
+        staleAfterMs: priceTtlMs,
+        trigger,
+      });
+    } catch (error) {
+      console.error(
+        `❌ Error en actualización automática (${trigger}):`,
+        error.message
+      );
+    }
+  }
+
+  function startScheduler() {
+    if (schedulerRunning) return;
+    schedulerRunning = true;
+
+    if (autoUpdateOnStartup) {
+      startupTimer = setTimeout(() => {
+        startupTimer = null;
+        runBackgroundRefresh("startup");
+      }, Math.max(0, startupDelayMs));
+      startupTimer.unref?.();
+    }
+
+    if (autoUpdateIntervalMs > 0) {
+      intervalTimer = setInterval(() => {
+        runBackgroundRefresh("interval");
+      }, autoUpdateIntervalMs);
+      intervalTimer.unref?.();
+    }
+  }
+
+  function stopScheduler() {
+    schedulerRunning = false;
+    if (startupTimer) {
+      clearTimeout(startupTimer);
+      startupTimer = null;
+    }
+    if (intervalTimer) {
+      clearInterval(intervalTimer);
+      intervalTimer = null;
+    }
+  }
+
+  return {
+    updateGame,
+    updateCatalog,
+    startScheduler,
+    stopScheduler,
+    isUpdatingAll: () => Boolean(inFlightCatalog),
+    getStatus: () => ({
+      storageKind: storage.kind,
+      isUpdatingAll: Boolean(inFlightCatalog),
+      inFlightGameIds: [...inFlightGames.keys()],
+      scheduler: {
+        running: schedulerRunning,
+        autoUpdateOnStartup,
+        autoUpdateIntervalMs,
+        priceTtlMs,
+      },
+      ...batchStatus,
+    }),
+  };
+}
