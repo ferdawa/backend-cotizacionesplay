@@ -7,8 +7,10 @@ API REST en Node.js y Express para cotizar y comparar precios de videojuegos PS4
 - **Búsqueda dinámica por nombre con fallback y filtro de relevancia**: consulta las tiendas usando `${game.name} ${game.platform}` y, si una tienda no arroja resultados relevantes con precio, prueba en cascada los `aliases` del catálogo y variantes automáticas (sin tildes, números arábigos ↔ romanos, guiones). Descarta relleno del buscador (consolas, figuras, otras plataformas, ediciones distintas u otros títulos) y etiqueta los productos usados o reacondicionados (`condition` y `conditionLabel`).
 - **Estrategias por tienda**:
   - **Falabella**: búsqueda liviana con `fetch` extrayendo el estado `__NEXT_DATA__` (sin navegador).
-  - **Weplay**: búsqueda con `puppeteer-extra` + `puppeteer-extra-plugin-stealth` sobre la página de resultados.
+  - **Paris**: búsqueda liviana con `fetch` extrayendo el JSON-LD (`ItemList`) de la página de resultados.
+  - **Sniper**: búsqueda liviana con `fetch` sobre el endpoint JSON `/search/suggest.json` de Shopify.
   - **TodoJuegos**: búsqueda liviana con `fetch` sobre `buscador_ajax.asp`, parseando la tabla HTML y filtrando por plataforma.
+  - **Weplay**: búsqueda con `puppeteer-extra` + `puppeteer-extra-plugin-stealth` sobre la página de resultados (desactivable con `ENABLE_WEPLAY=false`).
 - **Persistencia e historial de precios**: guarda los últimos precios y cooldowns entre reinicios usando SQLite local (`node:sqlite`) o PostgreSQL (`DATABASE_URL` para producción en Render), además de registrar un historial por tienda para calcular mínimos y máximos históricos.
 - **Auto-actualización en segundo plano**: al arrancar el servidor actualiza automáticamente solo los juegos sin datos o cuyo caché superó el TTL (`PRICE_TTL_MINUTES`), y ejecuta refrescos periódicos configurables (`AUTO_UPDATE_INTERVAL_MINUTES`).
 - **Cooldown por juego**: limita actualizaciones manuales individuales con un cooldown de 5 minutos (`429 Too Many Requests`), persistido entre reinicios.
@@ -96,7 +98,9 @@ backend-cotizacionesplay/
     │   └── priceUpdater.js        # Orquestación de scrapers, locks y scheduler
     ├── scrapers/
     │   ├── falabella.js           # Buscador con fetch (__NEXT_DATA__)
+    │   ├── paris.js               # Buscador con fetch (JSON-LD ItemList)
     │   ├── queries.js             # Generador de aliases y variantes por reglas
+    │   ├── sniper.js              # Buscador con fetch (Shopify suggest.json)
     │   ├── todojuegos.js          # Buscador con fetch (buscador_ajax.asp)
     │   └── weplay.js              # Buscador con puppeteer-extra + stealth
     ├── public/

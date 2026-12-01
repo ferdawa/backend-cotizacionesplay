@@ -440,16 +440,43 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
   };
 }
 
-function resolvePostgresSsl(connectionString, explicitSsl) {
+export function resolvePostgresSsl(
+  connectionString,
+  explicitSsl,
+  envSsl = process.env.DATABASE_SSL
+) {
   if (explicitSsl !== undefined) return explicitSsl;
   if (!connectionString) return false;
-  if (
-    connectionString.includes("sslmode=disable") ||
-    connectionString.includes("localhost") ||
-    connectionString.includes("127.0.0.1")
-  ) {
-    return false;
+
+  if (envSsl !== undefined && envSsl !== "") {
+    return ["false", "0", "no", "off"].includes(String(envSsl).toLowerCase())
+      ? false
+      : { rejectUnauthorized: false };
   }
+
+  try {
+    const parsed = new URL(connectionString);
+    const sslMode = parsed.searchParams.get("sslmode")?.toLowerCase();
+    if (sslMode === "disable") return false;
+    if (sslMode && sslMode !== "allow" && sslMode !== "prefer") {
+      return { rejectUnauthorized: false };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    // Hosts locales o internos de Render (ej. dpg-xxx-a sin dominio) no usan SSL
+    if (host === "localhost" || host === "127.0.0.1" || !host.includes(".")) {
+      return false;
+    }
+  } catch {
+    if (
+      connectionString.includes("sslmode=disable") ||
+      connectionString.includes("localhost") ||
+      connectionString.includes("127.0.0.1")
+    ) {
+      return false;
+    }
+  }
+
   return { rejectUnauthorized: false };
 }
 

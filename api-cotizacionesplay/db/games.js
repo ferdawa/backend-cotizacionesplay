@@ -29,6 +29,20 @@ export const games = [
     aliases: ["Marvel's Spider-Man 2"],
     image: "/static/imagenes/PS5 Spider Man 2 Cover.webp",
   },
+  {
+    id: 5,
+    name: "Star Wars: Galactic Racer",
+    platform: "PS5",
+    aliases: ["Star Wars Galactic Racer"],
+    image: "/static/imagenes/PS5 Star Wars Galactic Racer Cover.webp",
+  },
+  {
+    id: 6,
+    name: "GTA 6",
+    platform: "PS5",
+    aliases: ["GTA VI", "Grand Theft Auto VI", "Grand Theft Auto 6"],
+    image: "/static/imagenes/PS5 GTA 6 Cover.webp",
+  },
 ];
 
 // Cache de precios (simula una tabla de precios)

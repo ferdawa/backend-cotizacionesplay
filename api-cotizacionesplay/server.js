@@ -10,6 +10,8 @@ import {
 } from "./db/storage.js";
 import { createPriceUpdater } from "./services/priceUpdater.js";
 import { searchFalabella } from "./scrapers/falabella.js";
+import { searchParis } from "./scrapers/paris.js";
+import { searchSniper } from "./scrapers/sniper.js";
 import { searchWeplay } from "./scrapers/weplay.js";
 import { searchTodoJuegos } from "./scrapers/todojuegos.js";
 
@@ -24,20 +26,24 @@ const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutos
 const DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES = 360; // 6 horas
 const DEFAULT_PRICE_TTL_MS = DEFAULT_AUTO_UPDATE_INTERVAL_MINUTES * 60 * 1000;
 
+function parseBooleanEnv(value, fallback) {
+  if (value === undefined || value === "") return fallback;
+  return !["false", "0", "no", "off"].includes(String(value).toLowerCase());
+}
+
 /**
  * Cada tienda define su función de búsqueda.
  * Recibe (query, game) y devuelve { store, results[], success }.
  */
 const DEFAULT_STORES = [
   { name: "falabella", search: searchFalabella },
-  { name: "weplay", search: searchWeplay },
+  { name: "paris", search: searchParis },
+  { name: "sniper", search: searchSniper },
   { name: "todojuegos", search: searchTodoJuegos },
+  ...(parseBooleanEnv(process.env.ENABLE_WEPLAY, true)
+    ? [{ name: "weplay", search: searchWeplay }]
+    : []),
 ];
-
-function parseBooleanEnv(value, fallback) {
-  if (value === undefined || value === "") return fallback;
-  return !["false", "0", "no", "off"].includes(String(value).toLowerCase());
-}
 
 function parseNumberEnv(value, fallback) {
   if (value === undefined || value === "") return fallback;

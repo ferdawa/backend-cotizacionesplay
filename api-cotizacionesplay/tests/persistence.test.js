@@ -7,6 +7,7 @@ import { createApp } from "../server.js";
 import {
   createPostgresStorage,
   createSqliteStorage,
+  resolvePostgresSsl,
 } from "../db/storage.js";
 
 async function withServer(options, fn) {
@@ -444,4 +445,39 @@ test("createPostgresStorage ejecuta esquema, transacciones e historial contra Po
   assert.ok(queries.some((q) => q.sql === "COMMIT"));
 
   await storage.close();
+});
+
+test("resolvePostgresSsl detecta URLs internas de Render, locales y externas", () => {
+  assert.equal(
+    resolvePostgresSsl("postgresql://user:pass@dpg-123456-a/cotizaciones", undefined, ""),
+    false
+  );
+  assert.equal(
+    resolvePostgresSsl("postgresql://user:pass@localhost:5432/cotizaciones", undefined, ""),
+    false
+  );
+  assert.deepEqual(
+    resolvePostgresSsl(
+      "postgresql://user:pass@dpg-123456-a.oregon-postgres.render.com/cotizaciones",
+      undefined,
+      ""
+    ),
+    { rejectUnauthorized: false }
+  );
+  assert.equal(
+    resolvePostgresSsl(
+      "postgresql://user:pass@db.example.com/cotizaciones?sslmode=disable",
+      undefined,
+      ""
+    ),
+    false
+  );
+  assert.deepEqual(
+    resolvePostgresSsl(
+      "postgresql://user:pass@dpg-123456-a/cotizaciones?sslmode=require",
+      undefined,
+      ""
+    ),
+    { rejectUnauthorized: false }
+  );
 });

@@ -5,6 +5,8 @@ import {
   buildTodoJuegosQuery,
   parseTodoJuegosHtml,
 } from "../scrapers/todojuegos.js";
+import { parseParisSearchHtml } from "../scrapers/paris.js";
+import { parseSniperSuggestJson } from "../scrapers/sniper.js";
 import {
   buildSearchCandidates,
   detectItemCondition,
@@ -421,5 +423,97 @@ test("detectItemCondition identifica productos nuevos, usados y reacondicionados
   assert.deepEqual(detectItemCondition("God of War PS5 Reacondicionado"), {
     condition: "refurbished",
     conditionLabel: "Reacondicionado",
+  });
+});
+
+test("parseParisSearchHtml extrae productos y ofertas desde JSON-LD ignorando bloques inválidos", () => {
+  const sampleHtml = `
+    <html>
+      <head>
+        <script type="application/ld+json">{ invalid json </script>
+        <script id="jsonld-webpage-plp" type="application/ld+json">
+          {
+            "@type": "WebPage",
+            "mainEntity": {
+              "@type": "ItemList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "item": {
+                    "name": "Juego PS5 Marvel's Spider-Man 2",
+                    "url": "/juego-ps5-spider-man-2.html",
+                    "image": ["https://img.paris.cl/sm2.jpg"],
+                    "offers": {
+                      "price": 26990,
+                      "priceCurrency": "CLP"
+                    }
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "item": {
+                    "name": "God of War Ragnarok PS5",
+                    "url": "https://www.paris.cl/gow.html",
+                    "image": "//img.paris.cl/gow.jpg",
+                    "offers": [
+                      { "price": 54990, "priceCurrency": "CLP" },
+                      { "price": 49990, "priceCurrency": "CLP" }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        </script>
+      </head>
+    </html>
+  `;
+
+  const parsed = parseParisSearchHtml(sampleHtml);
+  assert.equal(parsed.length, 2);
+  assert.deepEqual(parsed[0], {
+    name: "Juego PS5 Marvel's Spider-Man 2",
+    seller: "Paris",
+    url: "https://www.paris.cl/juego-ps5-spider-man-2.html",
+    image: "https://img.paris.cl/sm2.jpg",
+    price: 26990,
+    currency: "CLP",
+  });
+  assert.equal(parsed[1].price, 49990);
+  assert.equal(parsed[1].image, "https://img.paris.cl/gow.jpg");
+});
+
+test("parseSniperSuggestJson filtra agotados y normaliza precios y URLs", () => {
+  const payload = {
+    resources: {
+      results: {
+        products: [
+          {
+            title: "Spider-man 2 Playstation 5 - Snipercl",
+            available: true,
+            price: "64990",
+            url: "/products/spider-man-2-ps5",
+            image: "//sniper.cl/cdn/sm2.jpg",
+          },
+          {
+            title: "Producto Agotado PS5",
+            available: false,
+            price: "39990",
+            url: "/products/agotado",
+          },
+        ],
+      },
+    },
+  };
+
+  const parsed = parseSniperSuggestJson(payload);
+  assert.equal(parsed.length, 1);
+  assert.deepEqual(parsed[0], {
+    name: "Spider-man 2 Playstation 5 - Snipercl",
+    seller: "Sniper",
+    url: "https://sniper.cl/products/spider-man-2-ps5",
+    image: "https://sniper.cl/cdn/sm2.jpg",
+    price: 64990,
+    currency: "CLP",
   });
 });
