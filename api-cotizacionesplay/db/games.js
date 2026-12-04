@@ -43,6 +43,30 @@ export const games = [
     aliases: ["GTA VI", "Grand Theft Auto VI", "Grand Theft Auto 6"],
     image: "/static/imagenes/PS5 GTA 6 Cover.webp",
   },
+  {
+    id: 7,
+    name: "Marvel's Wolverine",
+    platform: "PS5",
+    aliases: ["Wolverine", "Marvel Wolverine"],
+  },
+  {
+    id: 8,
+    name: "Death Stranding 2: On the Beach",
+    platform: "PS5",
+    aliases: ["Death Stranding 2", "Death Stranding II"],
+  },
+  {
+    id: 9,
+    name: "Monster Hunter Wilds",
+    platform: "PS5",
+    aliases: ["Monster Hunter: Wilds"],
+  },
+  {
+    id: 10,
+    name: "Assassin's Creed Shadows",
+    platform: "PS5",
+    aliases: ["Assassin's Creed: Shadows"],
+  },
 ];
 
 // Cache de precios (simula una tabla de precios)

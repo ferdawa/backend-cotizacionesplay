@@ -89,6 +89,15 @@ test("GET /api/games y GET /api/games/:id devuelven catálogo y 404 para IDs inv
     const listBody = await listRes.json();
     assert.equal(listBody.success, true);
     assert.ok(listBody.count >= 1);
+    assert.deepEqual(
+      listBody.data.slice(-4).map((game) => game.name),
+      [
+        "Marvel's Wolverine",
+        "Death Stranding 2: On the Beach",
+        "Monster Hunter Wilds",
+        "Assassin's Creed Shadows",
+      ]
+    );
     assert.deepEqual(listBody.data[0].prices, []);
     assert.equal(listBody.data[0].lastUpdate, null);
 
