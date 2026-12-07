@@ -6,7 +6,9 @@ import {
   parseTodoJuegosHtml,
 } from "../scrapers/todojuegos.js";
 import { parseParisSearchHtml } from "../scrapers/paris.js";
+import { parseShopifySuggestJson } from "../scrapers/shopify.js";
 import { parseSniperSuggestJson } from "../scrapers/sniper.js";
+import { searchAllStores } from "../services/priceUpdater.js";
 import {
   buildSearchCandidates,
   detectItemCondition,
@@ -90,12 +92,15 @@ test("GET /api/games y GET /api/games/:id devuelven catálogo y 404 para IDs inv
     assert.equal(listBody.success, true);
     assert.ok(listBody.count >= 1);
     assert.deepEqual(
-      listBody.data.slice(-4).map((game) => game.name),
+      listBody.data.slice(-7).map((game) => game.name),
       [
         "Marvel's Wolverine",
         "Death Stranding 2: On the Beach",
         "Monster Hunter Wilds",
         "Assassin's Creed Shadows",
+        "Ghost of Yotei Complete Edition",
+        "Silent Hill: Townfall",
+        "Helldivers 2",
       ]
     );
     assert.deepEqual(listBody.data[0].prices, []);
@@ -525,4 +530,135 @@ test("parseSniperSuggestJson filtra agotados y normaliza precios y URLs", () => 
     price: 64990,
     currency: "CLP",
   });
+});
+
+test("parseShopifySuggestJson normaliza tiendas Shopify y deja en null precios 0", () => {
+  const payload = {
+    resources: {
+      results: {
+        products: [
+          {
+            title: "Silent Hill: Townfall PS5",
+            available: true,
+            price: "59990",
+            url: "/products/silent-hill-townfall-ps5",
+            image: "//cdn.shopify.com/sh.jpg",
+          },
+          {
+            title: "Juego Ghost of Yotei Edición Completa Sony PS5",
+            available: true,
+            price: "0",
+            url: "/products/yotei-completa",
+          },
+        ],
+      },
+    },
+  };
+
+  const parsed = parseShopifySuggestJson(payload, {
+    baseUrl: "https://www.8-bits.cl",
+    seller: "8-Bits",
+  });
+  assert.equal(parsed.length, 2);
+  assert.deepEqual(parsed[0], {
+    name: "Silent Hill: Townfall PS5",
+    seller: "8-Bits",
+    url: "https://www.8-bits.cl/products/silent-hill-townfall-ps5",
+    image: "https://cdn.shopify.com/sh.jpg",
+    price: 59990,
+    currency: "CLP",
+  });
+  assert.equal(parsed[1].price, null);
+});
+
+test("filterRelevantResults separa Ghost of Yotei base de Edición Completa", () => {
+  const baseGame = { name: "Ghost of Yotei", platform: "PS5" };
+  const baseFiltered = filterRelevantResults(
+    [
+      { name: "Juego PS5 Ghost of Yotei Edición Completa", price: 49990 },
+      { name: "PS5 Ghost of Yotei", price: 69990 },
+    ],
+    baseGame,
+    "Ghost of Yotei PS5"
+  );
+  assert.deepEqual(
+    baseFiltered.map((r) => r.name),
+    ["PS5 Ghost of Yotei"]
+  );
+
+  const completeGame = {
+    name: "Ghost of Yotei Complete Edition",
+    platform: "PS5",
+    aliases: ["Ghost of Yotei Edición Completa"],
+  };
+  const completeFiltered = filterRelevantResults(
+    [
+      { name: "Juego PS5 Ghost of Yotei Edición Completa", price: 49990 },
+      { name: "PS5 Ghost of Yotei", price: 69990 },
+    ],
+    completeGame,
+    "Ghost of Yotei Edición Completa PS5"
+  );
+  assert.deepEqual(
+    completeFiltered.map((r) => r.name),
+    ["Juego PS5 Ghost of Yotei Edición Completa"]
+  );
+});
+
+test("searchAllStores ejecuta tiendas con navegador después de las livianas y mantiene el orden", async () => {
+  const events = [];
+  const stores = [
+    {
+      name: "browser-1",
+      usesBrowser: true,
+      search: async () => {
+        events.push("start:browser-1");
+        await new Promise((r) => setTimeout(r, 10));
+        events.push("end:browser-1");
+        return {
+          store: "browser-1",
+          results: [{ name: "Juego Test PS5", price: 29000 }],
+          success: true,
+        };
+      },
+    },
+    {
+      name: "fetch-1",
+      search: async () => {
+        events.push("start:fetch-1");
+        await new Promise((r) => setTimeout(r, 15));
+        events.push("end:fetch-1");
+        return {
+          store: "fetch-1",
+          results: [{ name: "Juego Test PS5", price: 39000 }],
+          success: true,
+        };
+      },
+    },
+    {
+      name: "fetch-2",
+      search: async () => {
+        events.push("start:fetch-2");
+        await new Promise((r) => setTimeout(r, 5));
+        events.push("end:fetch-2");
+        return {
+          store: "fetch-2",
+          results: [{ name: "Juego Test PS5", price: 49000 }],
+          success: true,
+        };
+      },
+    },
+  ];
+
+  const results = await searchAllStores(
+    { id: 99, name: "Juego Test", platform: "PS5" },
+    stores
+  );
+
+  assert.deepEqual(
+    results.map((r) => r.store),
+    ["browser-1", "fetch-1", "fetch-2"]
+  );
+  assert.ok(events.indexOf("end:fetch-1") < events.indexOf("start:browser-1"));
+  assert.ok(events.indexOf("end:fetch-2") < events.indexOf("start:browser-1"));
 });

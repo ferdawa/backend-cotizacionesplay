@@ -4,87 +4,130 @@ import {
   filterRelevantResults,
 } from "../scrapers/queries.js";
 
+async function searchSingleStore(store, game, candidates) {
+  const primaryQuery = candidates[0] || `${game.name} ${game.platform}`.trim();
+  const triedQueries = [];
+
+  try {
+    for (const query of candidates) {
+      triedQueries.push(query);
+      const result = await store.search(query, game);
+
+      if (!result.success) {
+        return {
+          store: store.name,
+          success: false,
+          error: result.error || "Error al consultar la tienda",
+          query,
+          triedQueries,
+          results: [],
+        };
+      }
+
+      const relevant = filterRelevantResults(
+        result.results || [],
+        game,
+        query
+      );
+      const withPrice = relevant.filter((r) => r.price > 0);
+      if (withPrice.length > 0) {
+        withPrice.sort((a, b) => a.price - b.price);
+
+        return {
+          store: store.name,
+          success: true,
+          query,
+          triedQueries,
+          results: withPrice.map((r) => {
+            const { condition, conditionLabel } = detectItemCondition(r.name);
+            return {
+              name: r.name,
+              seller: r.seller || store.name,
+              price: r.price,
+              currency: r.currency || "CLP",
+              url: r.url,
+              image: r.image,
+              condition,
+              conditionLabel,
+            };
+          }),
+          bestPrice: withPrice[0].price,
+          scrapedAt: result.scrapedAt,
+        };
+      }
+    }
+
+    return {
+      store: store.name,
+      success: true,
+      error: "Sin resultados con precio",
+      query: primaryQuery,
+      triedQueries,
+      results: [],
+    };
+  } catch (error) {
+    return {
+      store: store.name,
+      success: false,
+      error: error.message,
+      query: triedQueries.at(-1) || primaryQuery,
+      triedQueries,
+      results: [],
+    };
+  }
+}
+
+async function mapWithConcurrency(items, concurrency, mapper) {
+  if (items.length === 0) return [];
+  const results = new Array(items.length);
+  let nextIndex = 0;
+
+  async function worker() {
+    while (nextIndex < items.length) {
+      const current = nextIndex;
+      nextIndex += 1;
+      results[current] = await mapper(items[current], current);
+    }
+  }
+
+  const workerCount = Math.min(Math.max(1, concurrency), items.length);
+  await Promise.all(Array.from({ length: workerCount }, worker));
+  return results;
+}
+
 /**
  * Busca un juego en todas las tiendas probando candidatos en cascada
  * (nombre principal, aliases y variantes por reglas) hasta encontrar precios.
+ * Limita la concurrencia de fetch y ejecuta tiendas con navegador por separado
+ * para reducir picos de RAM.
  */
-export async function searchAllStores(game, stores) {
+export async function searchAllStores(game, stores, { concurrency = 2 } = {}) {
   const candidates = buildSearchCandidates(game);
+  const indexed = stores.map((store, index) => ({ store, index }));
+  const lightStores = indexed.filter((item) => !item.store.usesBrowser);
+  const browserStores = indexed.filter((item) => item.store.usesBrowser);
 
-  const promises = stores.map(async (store) => {
-    const primaryQuery = candidates[0] || `${game.name} ${game.platform}`.trim();
-    const triedQueries = [];
+  const orderedResults = new Array(stores.length);
 
-    try {
-      for (const query of candidates) {
-        triedQueries.push(query);
-        const result = await store.search(query, game);
-
-        if (!result.success) {
-          return {
-            store: store.name,
-            success: false,
-            error: result.error || "Error al consultar la tienda",
-            query,
-            triedQueries,
-            results: [],
-          };
-        }
-
-        const relevant = filterRelevantResults(
-          result.results || [],
-          game,
-          query
-        );
-        const withPrice = relevant.filter((r) => r.price > 0);
-        if (withPrice.length > 0) {
-          withPrice.sort((a, b) => a.price - b.price);
-
-          return {
-            store: store.name,
-            success: true,
-            query,
-            triedQueries,
-            results: withPrice.map((r) => {
-              const { condition, conditionLabel } = detectItemCondition(r.name);
-              return {
-                name: r.name,
-                seller: r.seller || store.name,
-                price: r.price,
-                currency: r.currency || "CLP",
-                url: r.url,
-                image: r.image,
-                condition,
-                conditionLabel,
-              };
-            }),
-            bestPrice: withPrice[0].price,
-            scrapedAt: result.scrapedAt,
-          };
-        }
-      }
-
-      return {
-        store: store.name,
-        success: true,
-        error: "Sin resultados con precio",
-        query: primaryQuery,
-        triedQueries,
-        results: [],
-      };
-    } catch (error) {
-      return {
-        store: store.name,
-        success: false,
-        error: error.message,
-        query: triedQueries.at(-1) || primaryQuery,
-        triedQueries,
-        results: [],
-      };
-    }
+  const lightResults = await mapWithConcurrency(
+    lightStores,
+    concurrency,
+    (item) => searchSingleStore(item.store, game, candidates)
+  );
+  lightStores.forEach((item, i) => {
+    orderedResults[item.index] = lightResults[i];
   });
 
-  return Promise.all(promises);
+  // Ejecutar scrapers con navegador en serie y luego de los fetch livianos para bajar pico de memoria
+  for (const item of browserStores) {
+    orderedResults[item.index] = await searchSingleStore(
+      item.store,
+      game,
+      candidates
+    );
+  }
+
+  return orderedResults;
 }
 
 /**

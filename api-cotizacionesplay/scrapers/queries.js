@@ -70,7 +70,7 @@ const FOREIGN_PLATFORM_PATTERNS = {
 };
 
 const EDITION_PATTERNS = [
-  { key: "complete", pattern: /\bcomplete\b/i },
+  { key: "complete", pattern: /\b(?:complete|edicion\s+completa)\b/i },
   { key: "deluxe", pattern: /\bdeluxe\b/i },
   { key: "ultimate", pattern: /\bultimate\b/i },
   { key: "gold", pattern: /\bgold\b/i },

@@ -12,6 +12,8 @@ import { createPriceUpdater } from "./services/priceUpdater.js";
 import { searchFalabella } from "./scrapers/falabella.js";
 import { searchParis } from "./scrapers/paris.js";
 import { searchSniper } from "./scrapers/sniper.js";
+import { search8Bits } from "./scrapers/8bits.js";
+import { searchBestmart } from "./scrapers/bestmart.js";
 import { searchWeplay } from "./scrapers/weplay.js";
 import { searchTodoJuegos } from "./scrapers/todojuegos.js";
 
@@ -39,9 +41,11 @@ const DEFAULT_STORES = [
   { name: "falabella", search: searchFalabella },
   { name: "paris", search: searchParis },
   { name: "sniper", search: searchSniper },
+  { name: "8bits", search: search8Bits },
+  { name: "bestmart", search: searchBestmart },
   { name: "todojuegos", search: searchTodoJuegos },
   ...(parseBooleanEnv(process.env.ENABLE_WEPLAY, true)
-    ? [{ name: "weplay", search: searchWeplay }]
+    ? [{ name: "weplay", search: searchWeplay, usesBrowser: true }]
     : []),
 ];
 

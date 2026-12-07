@@ -8,7 +8,7 @@ API REST en Node.js y Express para cotizar y comparar precios de videojuegos PS4
 - **Estrategias por tienda**:
   - **Falabella**: búsqueda liviana con `fetch` extrayendo el estado `__NEXT_DATA__` (sin navegador).
   - **Paris**: búsqueda liviana con `fetch` extrayendo el JSON-LD (`ItemList`) de la página de resultados.
-  - **Sniper**: búsqueda liviana con `fetch` sobre el endpoint JSON `/search/suggest.json` de Shopify.
+  - **Sniper, 8-Bits y Bestmart**: búsquedas livianas con `fetch` sobre el endpoint JSON `/search/suggest.json` de Shopify (`scrapers/shopify.js`).
   - **TodoJuegos**: búsqueda liviana con `fetch` sobre `buscador_ajax.asp`, parseando la tabla HTML y filtrando por plataforma.
   - **Weplay**: búsqueda con `puppeteer-extra` + `puppeteer-extra-plugin-stealth` sobre la página de resultados (desactivable con `ENABLE_WEPLAY=false`).
 - **Persistencia e historial de precios**: guarda los últimos precios y cooldowns entre reinicios usando SQLite local (`node:sqlite`) o PostgreSQL (`DATABASE_URL` para producción en Render), además de registrar un historial por tienda para calcular mínimos y máximos históricos.
@@ -97,10 +97,13 @@ backend-cotizacionesplay/
     ├── services/
     │   └── priceUpdater.js        # Orquestación de scrapers, locks y scheduler
     ├── scrapers/
+    │   ├── 8bits.js               # Buscador Shopify para 8-Bits
+    │   ├── bestmart.js            # Buscador Shopify para Bestmart
     │   ├── falabella.js           # Buscador con fetch (__NEXT_DATA__)
     │   ├── paris.js               # Buscador con fetch (JSON-LD ItemList)
     │   ├── queries.js             # Generador de aliases y variantes por reglas
-    │   ├── sniper.js              # Buscador con fetch (Shopify suggest.json)
+    │   ├── shopify.js             # Helper compartido para tiendas Shopify
+    │   ├── sniper.js              # Buscador Shopify para Sniper
     │   ├── todojuegos.js          # Buscador con fetch (buscador_ajax.asp)
     │   └── weplay.js              # Buscador con puppeteer-extra + stealth
     ├── public/

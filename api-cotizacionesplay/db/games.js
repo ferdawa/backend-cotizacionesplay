@@ -71,6 +71,27 @@ export const games = [
     aliases: ["Assassin's Creed: Shadows"],
     image: "/static/imagenes/PS5 Assassins Creed Shadows Cover.webp",
   },
+  {
+    id: 11,
+    name: "Ghost of Yotei Complete Edition",
+    platform: "PS5",
+    aliases: ["Ghost of Yotei Edición Completa"],
+    image: "/static/imagenes/PS5 Ghost of Yotei Complete Edition Cover.webp",
+  },
+  {
+    id: 12,
+    name: "Silent Hill: Townfall",
+    platform: "PS5",
+    aliases: ["Silent Hill Townfall"],
+    image: "/static/imagenes/PS5 Silent Hill Townfall Cover.webp",
+  },
+  {
+    id: 13,
+    name: "Helldivers 2",
+    platform: "PS5",
+    aliases: ["Helldivers II", "HELLDIVERS 2"],
+    image: "/static/imagenes/PS5 Helldivers 2 Cover.png",
+  },
 ];
 
 // Cache de precios (simula una tabla de precios)
