@@ -76,7 +76,7 @@ export const games = [
     name: "Ghost of Yotei Complete Edition",
     platform: "PS5",
     aliases: ["Ghost of Yotei Edición Completa"],
-    image: "/static/imagenes/PS5 Ghost of Yotei Complete Edition Cover.webp",
+    image: "/static/imagenes/PS5 Ghost Of Yotei Complete Edition Cover.webp",
   },
   {
     id: 12,
