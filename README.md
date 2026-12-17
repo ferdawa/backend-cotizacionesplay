@@ -1,27 +1,49 @@
 # 🎮 API Cotizaciones Play
 
-API REST en Node.js y Express para cotizar y comparar precios de videojuegos PS4/PS5 en tiendas chilenas. Busca dinámicamente por nombre del juego y plataforma en lugar de depender de URLs fijas de producto.
+API REST en Node.js y Express para cotizar, persistir e historizar precios de videojuegos PS4/PS5 en tiendas chilenas. Busca dinámicamente por nombre del juego y plataforma en lugar de depender de URLs fijas.
 
-## 📋 Características
+> **Guía rápida para agentes de IA:** este README describe la arquitectura real del backend, contratos de API, decisiones de persistencia/memoria para Render, restricciones conocidas de tiendas y reglas de testing. El frontend complementario vive en el repositorio hermano `../frontend-cotizacionesplay`.
 
-- **Búsqueda dinámica por nombre con fallback y filtro de relevancia**: consulta las tiendas usando `${game.name} ${game.platform}` y, si una tienda no arroja resultados relevantes con precio, prueba en cascada los `aliases` del catálogo y variantes automáticas (sin tildes, números arábigos ↔ romanos, guiones). Descarta relleno del buscador (consolas, figuras, otras plataformas, ediciones distintas u otros títulos) y etiqueta los productos usados o reacondicionados (`condition` y `conditionLabel`).
-- **Estrategias por tienda**:
-  - **Falabella**: búsqueda liviana con `fetch` extrayendo el estado `__NEXT_DATA__` (sin navegador).
-  - **Paris**: búsqueda liviana con `fetch` extrayendo el JSON-LD (`ItemList`) de la página de resultados.
-  - **Sniper, 8-Bits y Bestmart**: búsquedas livianas con `fetch` sobre el endpoint JSON `/search/suggest.json` de Shopify (`scrapers/shopify.js`).
-  - **TodoJuegos**: búsqueda liviana con `fetch` sobre `buscador_ajax.asp`, parseando la tabla HTML y filtrando por plataforma.
-  - **Weplay**: búsqueda con `puppeteer-extra` + `puppeteer-extra-plugin-stealth` sobre la página de resultados (desactivable con `ENABLE_WEPLAY=false`).
-- **Persistencia e historial de precios**: guarda los últimos precios y cooldowns entre reinicios usando SQLite local (`node:sqlite`) o PostgreSQL (`DATABASE_URL` para producción en Render), además de registrar un historial por tienda para calcular mínimos y máximos históricos.
-- **Auto-actualización en segundo plano**: al arrancar el servidor actualiza automáticamente solo los juegos sin datos o cuyo caché superó el TTL (`PRICE_TTL_MINUTES`), y ejecuta refrescos periódicos configurables (`AUTO_UPDATE_INTERVAL_MINUTES`).
-- **Cooldown por juego**: limita actualizaciones manuales individuales con un cooldown de 5 minutos (`429 Too Many Requests`), persistido entre reinicios.
-- **Archivos estáticos**: sirve imágenes de portada desde `/static`.
-- **Suite de tests integrada**: pruebas de endpoints, persistencia, historial, scheduler y lógica de negocio usando `node:test` con tiendas mockeadas.
+---
+
+## 🧠 Contexto arquitectónico para agentes IA
+
+### Flujo principal
+1. **Catálogo en código ([`api-cotizacionesplay/db/games.js`](api-cotizacionesplay/db/games.js))**: define el arreglo `games` (actualmente IDs `1` al `13`, todos `PS5`) con `id`, `name`, `platform`, `aliases` opcionales y ruta `image` (`/static/imagenes/...` o URL externa). No existe tabla `games` en base de datos.
+2. **Almacenamiento dual ([`api-cotizacionesplay/db/storage.js`](api-cotizacionesplay/db/storage.js))**:
+   - Si `DATABASE_URL` está definida → **PostgreSQL** (`pg`, `createPostgresStorage`).
+   - Si no → **SQLite local** nativo con `node:sqlite` (`DatabaseSync`, `createSqliteStorage`) en `SQLITE_PATH` o `api-cotizacionesplay/data/cotizaciones.sqlite`.
+   - En tests unitarios sin BD en disco → **memoria** (`createMemoryStorage`).
+   - Al arrancar (`storage.init()`), crea automáticamente las tablas `game_snapshots` (último estado cacheado y timestamp `updated_at` para cooldowns) y `price_history` + índice `idx_price_history_game_time`.
+3. **Orquestación, bloqueos y scheduler ([`api-cotizacionesplay/services/priceUpdater.js`](api-cotizacionesplay/services/priceUpdater.js))**:
+   - `inFlightGames` evita scrapes paralelos del mismo juego; `inFlightCatalog` evita ejecuciones simultáneas de actualización masiva (`POST /api/update-all` responde `409 Conflict`).
+   - `searchAllStores` divide tiendas en livianas (`fetch`, concurrencia `2`) y con navegador (`usesBrowser: true`, ejecutadas en serie **después** de las livianas para minimizar picos de RAM).
+   - Si una actualización no obtiene resultados válidos con precio (`successful.length === 0`), **no sobrescribe** los snapshots previos ni activa el cooldown.
+   - El scheduler de arranque (`AUTO_UPDATE_ON_STARTUP=true`) y periódico (`AUTO_UPDATE_INTERVAL_MINUTES=360`) actualiza solo juegos sin caché o vencidos según `PRICE_TTL_MINUTES`.
+4. **Búsqueda en cascada y filtrado ([`api-cotizacionesplay/scrapers/queries.js`](api-cotizacionesplay/scrapers/queries.js))**:
+   - `buildSearchCandidates(game)` genera candidatos deduplicados (`name`, `aliases`, variantes sin tildes, números arábigos ↔ romanos `2..5`, variantes sin guion) con sufijo de plataforma.
+   - Cada tienda prueba candidatos en orden y corta en el primer acierto con precio relevante (`filterRelevantResults`) o ante un error (`success: false`).
+   - `filterRelevantResults` descarta consolas/figuras/accesorios (`NON_GAME_PATTERN`), otras plataformas (`FOREIGN_PLATFORM_PATTERNS`) y ediciones incompatibles (`EDITION_PATTERNS`, incluyendo `complete` / `edicion completa`).
+   - `detectItemCondition` etiqueta `"new"`, `"used"` (`Usado`) y `"refurbished"` (`Reacondicionado`).
+
+### Tiendas implementadas y restricciones conocidas
+- **Activas por defecto (`DEFAULT_STORES` en [`server.js`](api-cotizacionesplay/server.js))**:
+  - `falabella` ([`scrapers/falabella.js`](api-cotizacionesplay/scrapers/falabella.js)): `fetch` + extracción de `__NEXT_DATA__`.
+  - `paris` ([`scrapers/paris.js`](api-cotizacionesplay/scrapers/paris.js)): `fetch` + extracción de JSON-LD (`ItemList` en `<script type="application/ld+json">`).
+  - `sniper`, `8bits`, `bestmart` ([`scrapers/shopify.js`](api-cotizacionesplay/scrapers/shopify.js), [`sniper.js`](api-cotizacionesplay/scrapers/sniper.js), [`8bits.js`](api-cotizacionesplay/scrapers/8bits.js), [`bestmart.js`](api-cotizacionesplay/scrapers/bestmart.js)): tiendas Shopify vía `fetch` a `/search/suggest.json`; filtran productos agotados (`available === false`) y precios `<= 0`.
+  - `todojuegos` ([`scrapers/todojuegos.js`](api-cotizacionesplay/scrapers/todojuegos.js)): `fetch` a `buscador_ajax.asp`, normaliza sin tildes ni plataforma y parsea la tabla HTML.
+  - `weplay` ([`scrapers/weplay.js`](api-cotizacionesplay/scrapers/weplay.js)): usa `puppeteer-extra` + `stealth` en modo baja memoria (cola `withBrowserLock`, intercepción de `image`/`media`/`font`/`stylesheet`, `waitUntil: "domcontentloaded"`, viewport `1280x720`, flags de memoria). Desactivable con `ENABLE_WEPLAY=false`.
+- **Bloqueos externos (no intentar evadir controles anti-bot)**:
+  - **Weplay en Render**: Cloudflare suele responder `HTTP 403` a IPs de datacenter y Chromium exige bastante RAM en el plan gratuito de 512 MB. Si falla o excede memoria en Render, usar `ENABLE_WEPLAY=false` o escalar instancia.
+  - **Ripley (`simple.ripley.cl`)** y **MercadoLibre (`listado.mercadolibre.cl` / `api.mercadolibre.com/sites/MLC/search`)**: bloqueados con `HTTP 403` / verificación anti-bot (y API de ML requiere OAuth autorizado), incluso en URLs directas de producto.
+
+---
 
 ## 🛠️ Requisitos
 
-- **Node.js 22.13+** (probado con Node v24; usa `node:sqlite`, `fetch` nativo, `AbortSignal.timeout`, `--watch` y `node:test`)
+- **Node.js `>=22.13.0`** (requerido por `node:sqlite`, `fetch` nativo, `AbortSignal.timeout`, `--watch` y `node:test`; probado con Node v24).
 - **npm**
-- **PostgreSQL** (opcional en local; recomendado en producción vía `DATABASE_URL`)
+- **PostgreSQL** (opcional en local; recomendado en producción vía `DATABASE_URL`).
 
 ## 🚀 Instalación y configuración
 
@@ -45,17 +67,22 @@ NODE_ENV=development
 # Persistencia: si DATABASE_URL está definida usa PostgreSQL (recomendado en Render).
 # Si se omite, usa SQLite local (api-cotizacionesplay/data/cotizaciones.sqlite).
 # DATABASE_URL=postgres://usuario:password@host:5432/cotizaciones
+# DATABASE_SSL=
 # SQLITE_PATH=
 
 # Auto-actualización de precios en segundo plano
 AUTO_UPDATE_ON_STARTUP=true
 AUTO_UPDATE_INTERVAL_MINUTES=360
 PRICE_TTL_MINUTES=360
+
+# Opcional: desactivar Weplay en entornos donde Cloudflare bloquee la IP o la RAM sea limitada
+# ENABLE_WEPLAY=false
 ```
 
-> `server.js` carga automáticamente `api-cotizacionesplay/.env` respecto a su propia ubicación, por lo que funciona tanto ejecutando desde la raíz como desde `api-cotizacionesplay/`.
+> `server.js` carga `api-cotizacionesplay/.env` respecto a su propia ubicación, por lo que funciona ejecutando tanto desde la raíz como desde `api-cotizacionesplay/`.
+> `resolvePostgresSsl` desactiva SSL automáticamente para `localhost`, `127.0.0.1` y hosts internos de Render sin dominio (ej. `dpg-xxxx-a`), y usa `{ rejectUnauthorized: false }` para URLs externas salvo `?sslmode=disable` o `DATABASE_SSL=false`.
 
-## ▶️ Uso
+## ▶️ Uso y Scripts
 
 ```bash
 # Modo desarrollo (reinicio automático con --watch)
@@ -64,183 +91,102 @@ npm run dev
 # Modo producción
 npm start
 
-# Ejecutar suite de tests
+# Ejecutar suite de tests (runner nativo node:test, sin red real)
 npm test
 ```
 
-El servidor queda disponible por defecto en `http://localhost:3001`.
+Por defecto escucha en `http://localhost:3001`.
 
 ## ☁️ Despliegue en Render
 
-La API de producción está desplegada como servicio web en Render:
+- **URL de producción:** <https://backend-cotizacionesplay-fklg.onrender.com>
+- **Comando de inicio:** `npm start` (construir desde la raíz donde está `package.json`).
+- **Variables recomendadas en Render:**
+  - `NODE_ENV=production`
+  - `DATABASE_URL` (Internal Database URL de Render Postgres o URL externa de Neon/Supabase; el disco local de Render gratuito es efímero entre reinicios).
+  - `ENABLE_WEPLAY=false` (opcional si Cloudflare bloquea la IP de Render o para mantener el consumo bajo 512 MB).
+- **Puerto:** Render asigna `PORT` automáticamente; no fijarlo manualmente.
+- **CORS:** habilitado globalmente con `cors()` para el frontend desplegado en Cloudflare Workers.
 
-- **URL:** <https://backend-cotizacionesplay-fklg.onrender.com>
-- **Comando de inicio:** `npm start`
-- **Variable de entorno recomendada:** `NODE_ENV=production` y `DATABASE_URL` (PostgreSQL externo como Neon, Supabase o Render Postgres, ya que el disco local en Render gratuito es efímero entre reinicios/suspensiones).
-- **Puerto:** Render asigna `PORT` automáticamente; no fijes el puerto `10000` en el código ni en la configuración del servicio.
-
-Render debe construir desde la raíz de este repositorio, donde están `package.json` y `package-lock.json`. El endpoint `/` sirve como comprobación de salud y `/api/games` devuelve el catálogo.
-
-El frontend está publicado en Cloudflare Workers como Static Assets. La API habilita CORS mediante `cors()` para que el navegador pueda llamarla desde el dominio del frontend. La URL del backend se configura en el build del frontend con `REACT_APP_API_URL`; no es una variable de entorno que deba agregarse a Render.
+---
 
 ## 📁 Estructura del proyecto
 
 ```text
 backend-cotizacionesplay/
-├── package.json
+├── package.json                       # scripts (start, dev, test) y engines.node >=22.13.0
 └── api-cotizacionesplay/
     ├── .env.example
-    ├── server.js                  # App Express (createApp) y punto de entrada
+    ├── server.js                      # createApp (DI para tests) y entrypoint HTTP + shutdown
     ├── db/
-    │   ├── games.js               # Catálogo de juegos
-    │   └── storage.js             # Persistencia SQLite / PostgreSQL e historial
+    │   ├── games.js                   # Catálogo estático de juegos (IDs 1..13)
+    │   └── storage.js                 # Persistencia SQLite / PostgreSQL / Memoria e historial
     ├── services/
-    │   └── priceUpdater.js        # Orquestación de scrapers, locks y scheduler
+    │   └── priceUpdater.js            # searchAllStores, concurrencia, locks y scheduler
     ├── scrapers/
-    │   ├── 8bits.js               # Buscador Shopify para 8-Bits
-    │   ├── bestmart.js            # Buscador Shopify para Bestmart
-    │   ├── falabella.js           # Buscador con fetch (__NEXT_DATA__)
-    │   ├── paris.js               # Buscador con fetch (JSON-LD ItemList)
-    │   ├── queries.js             # Generador de aliases y variantes por reglas
-    │   ├── shopify.js             # Helper compartido para tiendas Shopify
-    │   ├── sniper.js              # Buscador Shopify para Sniper
-    │   ├── todojuegos.js          # Buscador con fetch (buscador_ajax.asp)
-    │   └── weplay.js              # Buscador con puppeteer-extra + stealth
+    │   ├── browser.js                 # Helper genérico Puppeteer (no usado actualmente por weplay)
+    │   ├── shopify.js                 # Helper compartido Shopify (/search/suggest.json)
+    │   ├── 8bits.js                   # Buscador Shopify para 8-Bits
+    │   ├── bestmart.js                # Buscador Shopify para Bestmart
+    │   ├── sniper.js                  # Buscador Shopify para Sniper
+    │   ├── falabella.js               # Buscador con fetch (__NEXT_DATA__)
+    │   ├── paris.js                   # Buscador con fetch (JSON-LD ItemList)
+    │   ├── todojuegos.js              # Buscador con fetch (buscador_ajax.asp)
+    │   ├── weplay.js                  # Buscador Puppeteer baja memoria
+    │   └── queries.js                 # Candidatos, relevancia y condición (new/used/refurbished)
     ├── public/
-    │   └── static/imagenes/       # Portadas locales servidas en /static
+    │   └── static/imagenes/           # Portadas locales servidas en /static/imagenes/*
     └── tests/
-        ├── server.test.js         # Tests de endpoints y scrapers con node:test
-        └── persistence.test.js    # Tests de SQLite, PostgreSQL, historial y scheduler
+        ├── server.test.js             # Endpoints, filtros y parsers HTML/JSON
+        └── persistence.test.js        # SQLite entre reinicios, historial, scheduler, locks y PG mock
 ```
+
+---
 
 ## 📡 API Endpoints
 
 ### `GET /`
-Health check y listado de endpoints disponibles.
-
-```json
-{
-  "status": "online",
-  "message": "API Cotizaciones Play",
-  "storage": "sqlite",
-  "endpoints": {
-    "games": "/api/games",
-    "gameById": "/api/games/:id",
-    "gameHistory": "/api/games/:id/history",
-    "updatePrices": "/api/games/:id/update",
-    "updateAll": "/api/update-all",
-    "status": "/api/status"
-  }
-}
-```
+Health check y listado de endpoints disponibles (`status`, `storage`, `endpoints`).
 
 ### `GET /api/games`
-Devuelve todos los juegos del catálogo junto con sus precios cacheados (`prices`), la fecha de última actualización (`lastUpdate`) y el próximo horario permitido (`nextUpdateAvailable`).
+Devuelve todos los juegos del catálogo junto con `prices`, `lastUpdate` (ISO o `null`) y `nextUpdateAvailable` (ISO o `null` si no hay cooldown activo).
 
 ### `GET /api/games/:id`
-Devuelve el detalle de un juego específico por su ID numérico. Retorna `404` si el ID no existe o no es un entero válido.
+Detalle de un juego por ID entero. Retorna `404` si el ID no existe o no es entero válido.
 
 ### `GET /api/games/:id/history`
-Devuelve el historial de precios registrado por tienda para el juego indicado junto con un resumen (`lowestEver`, `highestEver`, `lowestNewEver`, `currentBestPrice`).
+Devuelve el historial por tienda y un resumen estadístico (`entriesCount`, `currentBestPrice`, `lowestEver`, `highestEver`, `lowestNewEver`).
 
-Parámetros de consulta opcionales:
-- `store`: filtra por tienda (ej. `falabella`, `weplay`, `todojuegos`).
-- `days`: filtra los últimos N días.
-- `limit`: máximo de registros a devolver (por defecto `200`, máximo `1000`).
-- `order`: `asc` (por defecto) o `desc`.
+Query params opcionales:
+- `store`: filtra por nombre de tienda (`falabella`, `paris`, `sniper`, `8bits`, `bestmart`, `todojuegos`, `weplay`).
+- `days`: últimos N días.
+- `limit`: máximo de registros (`1`–`1000`, defecto `200`).
+- `order`: `asc` (defecto) o `desc`.
 
 ### `GET /api/status`
-Devuelve el backend de almacenamiento activo (`sqlite` o `postgres`), estado del scheduler automático y resumen de la última actualización masiva.
+Devuelve el backend activo (`storageKind`: `sqlite` | `postgres` | `memory`), estado de locks (`isUpdatingAll`, `inFlightGameIds`), configuración del scheduler y resumen del último lote.
 
 ### `POST /api/games/:id/update`
-Consulta todas las tiendas registradas para el juego indicado, ordena los resultados con precio de menor a mayor, actualiza la caché si hubo al menos una tienda con resultados y activa el cooldown de 5 minutos.
-
-**Respuesta exitosa (`200`):**
-
-```json
-{
-  "success": true,
-  "data": {
-    "gameId": 1,
-    "gameName": "Ghost of Yotei",
-    "results": [
-      {
-        "store": "falabella",
-        "success": true,
-        "query": "Ghost of Yotei PS5",
-        "results": [
-          {
-            "name": "PS5 Ghost of Yotei",
-            "seller": "Tienda Retrogamers",
-            "price": 69990,
-            "currency": "CLP",
-            "url": "https://www.falabella.com/...",
-            "image": "https://media.falabella.com/...",
-            "condition": "new",
-            "conditionLabel": null
-          }
-        ],
-        "bestPrice": 69990,
-        "scrapedAt": "2026-11-27T16:41:29.000Z"
-      }
-    ],
-    "successfulCount": 1,
-    "totalCount": 3,
-    "nextUpdateAvailable": "2026-11-27T16:46:29.000Z"
-  }
-}
-```
-
-Si se solicita nuevamente antes de los 5 minutos, responde `429`:
-
-```json
-{
-  "success": false,
-  "error": "Por favor espera 5 minutos antes de actualizar nuevamente",
-  "remainingMs": 295000,
-  "nextUpdateAvailable": "2026-11-27T16:46:29.000Z"
-}
-```
+Consulta todas las tiendas para el juego, filtra por relevancia, ordena por precio ascendente, persiste snapshot + historial si hubo al menos una tienda con resultados y activa el cooldown de 5 minutos (`429` si se reintenta antes).
 
 ### `POST /api/update-all`
-Recorre todos los juegos del catálogo secuencialmente (con una pausa de 2 segundos entre cada uno) para actualizar sus precios en caché e historial. Acepta `?onlyStale=true` para refrescar solo los juegos faltantes o vencidos según `PRICE_TTL_MINUTES`, y responde `409 Conflict` si ya hay una actualización masiva en curso.
+Actualiza secuencialmente el catálogo (pausa de `2000ms` entre juegos por defecto).
+- Acepta `?onlyStale=true` para procesar solo juegos sin datos o vencidos según `PRICE_TTL_MINUTES`.
+- Devuelve `409 Conflict` si ya hay una actualización masiva en curso.
 
 ### `GET /static/*`
-Sirve los archivos estáticos ubicados en `api-cotizacionesplay/public/static/`, por ejemplo:
-`/static/imagenes/PS5%20Ghost%20Of%20Yotei%20Cover.png`.
+Sirve archivos estáticos desde `api-cotizacionesplay/public/static/`.
 
-## 🧩 Cómo agregar una nueva tienda
+---
 
-1. Crea un buscador en `api-cotizacionesplay/scrapers/<tienda>.js` que exporte una función `search<Tienda>(query)` y devuelva un objeto con esta forma:
+## 🧩 Guía rápida para cambios comunes (IA)
 
-```js
-{
-  store: "nombre-tienda",
-  query,
-  results: [
-    {
-      name: "Nombre del producto",
-      seller: "Vendedor",
-      price: 49990,
-      currency: "CLP",
-      url: "https://...",
-      image: "https://..."
-    }
-  ],
-  scrapedAt: new Date().toISOString(),
-  success: true
-}
-```
-
-2. Registra la tienda en `DEFAULT_STORES` dentro de `api-cotizacionesplay/server.js`.
-
-## 🧪 Tests
-
-Los tests usan el runner nativo `node:test` con tiendas mockeadas (sin abrir Chromium ni realizar peticiones externas):
-
-```bash
-npm test
-```
+- **Agregar un juego**: añadir entrada en `api-cotizacionesplay/db/games.js` con nuevo `id` único, `aliases` útiles para tiendas locales, copiar portada en `api-cotizacionesplay/public/static/imagenes/` (y sincronizar en `frontend-cotizacionesplay/public/static/imagenes/` si aplica) y actualizar la aserción final del catálogo en `api-cotizacionesplay/tests/server.test.js`.
+- **Agregar una tienda**:
+  - Si usa Shopify (`/search/suggest.json`), crear un módulo usando `createShopifySearch` de `scrapers/shopify.js`.
+  - Si es personalizada, exportar `search<Tienda>(query)` devolviendo `{ store, query, results: [{ name, seller, price, currency, url, image }], scrapedAt, success }`, exportando además una función pura `parse...` para testearla sin red.
+  - Registrarla en `DEFAULT_STORES` dentro de `api-cotizacionesplay/server.js`.
+- **Testing**: `createApp` acepta `{ catalog, storage, prices, updates, stores, cooldownMs, betweenGamesDelayMs, autoUpdateOnStartup, priceTtlMs }` para pruebas aisladas en memoria o SQLite temporal. Mantener todos los tests sin red ni lanzamiento real de Chromium.
 
 ## 📄 Licencia
 

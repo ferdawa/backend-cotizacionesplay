@@ -66,6 +66,7 @@ function serializeGameWithState(game, state, cooldownMs, now = Date.now()) {
   return {
     ...game,
     prices: cachedPrices,
+    ...(state?.priceTrend && { priceTrend: state.priceTrend }),
     lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
     nextUpdateAvailable,
   };

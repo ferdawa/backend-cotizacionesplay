@@ -16,6 +16,33 @@ export const DEFAULT_SQLITE_PATH = path.resolve(
   "cotizaciones.sqlite"
 );
 
+const catalogHistorySql = `
+  SELECT game_id, recorded_at, MIN(best_new_price) AS price
+  FROM price_history
+  WHERE recorded_at >= ? AND best_new_price > 0
+  GROUP BY game_id, recorded_at`;
+
+function attachPriceTrends(states, rows) {
+  for (const row of rows) {
+    const state = states.get(Number(row.game_id));
+    const time = Number(row.recorded_at);
+    const price = Number(row.price);
+    if (!state?.lastUpdate || time >= state.lastUpdate || !(price > 0)) continue;
+
+    const trend = state.priceTrend;
+    state.priceTrend = {
+      minimum: Math.min(trend?.minimum ?? price, price),
+      previous: !trend || time > trend.recordedAt ? price : trend.previous,
+      recordedAt: Math.max(time, trend?.recordedAt ?? 0),
+    };
+  }
+  return states;
+}
+
+function catalogCutoff() {
+  return Date.now() - 30 * 86400000;
+}
+
 /**
  * Normaliza los registros de historial a partir de las tiendas con resultados.
  */
@@ -218,7 +245,21 @@ export function createMemoryStorage({
           lastUpdate: updates.get(gameId) ?? null,
         });
       }
-      return states;
+      const cutoff = catalogCutoff();
+      const snapshots = new Map();
+      for (const entry of history) {
+        if (entry.recordedAt < cutoff || !(entry.bestNewPrice > 0)) continue;
+        const key = `${entry.gameId}:${entry.recordedAt}`;
+        const previous = snapshots.get(key);
+        if (!previous || entry.bestNewPrice < previous.price) {
+          snapshots.set(key, {
+            game_id: entry.gameId,
+            recorded_at: entry.recordedAt,
+            price: entry.bestNewPrice,
+          });
+        }
+      }
+      return attachPriceTrends(states, snapshots.values());
     },
     async getGameState(gameId) {
       return {
@@ -339,7 +380,8 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
           lastUpdate: Number(row.updated_at),
         });
       }
-      return states;
+      const snapshots = database.prepare(catalogHistorySql).all(catalogCutoff());
+      return attachPriceTrends(states, snapshots);
     },
     async getGameState(gameId) {
       const database = ensureDb();
@@ -550,7 +592,8 @@ export function createPostgresStorage({
           lastUpdate: Number(row.updated_at),
         });
       }
-      return states;
+      const snapshots = await pool.query(catalogHistorySql.replace("?", "$1"), [catalogCutoff()]);
+      return attachPriceTrends(states, snapshots.rows);
     },
     async getGameState(gameId) {
       await ensureInit();
