@@ -1,15 +1,17 @@
-# 🎮 API Cotizaciones Play
+# Cotizaciones Play · API
 
-API REST en Node.js y Express para cotizar, persistir e historizar precios de videojuegos PS4/PS5 en tiendas chilenas. Busca dinámicamente por nombre del juego y plataforma en lugar de depender de URLs fijas.
+API REST en Node.js y Express para comparar precios de videojuegos de PS4 y PS5 en Chile. Consulta tiendas por nombre, plataforma y edición, y guarda los precios en SQLite o PostgreSQL para que el frontend pueda mostrar ofertas e historial.
 
-> **Guía rápida para agentes de IA:** este README describe la arquitectura real del backend, contratos de API, decisiones de persistencia/memoria para Render, restricciones conocidas de tiendas y reglas de testing. El frontend complementario vive en el repositorio hermano `../frontend-cotizacionesplay`.
+[Estado de la API](https://backend-cotizacionesplay-fklg.onrender.com/api/status) · [Repositorio del frontend](https://github.com/ferdawa/frontend-cotizacionesplay)
+
+El catálogo de `GET /api/games` incluye precios guardados y, cuando hay historial comparable, `priceTrend` con el mejor precio nuevo anterior y el mínimo previo de los últimos 30 días. El historial por juego está disponible en `GET /api/games/:id/history`.
 
 ---
 
 ## 🧠 Contexto arquitectónico para agentes IA
 
 ### Flujo principal
-1. **Catálogo en código ([`api-cotizacionesplay/db/games.js`](api-cotizacionesplay/db/games.js))**: define el arreglo `games` (actualmente IDs `1` al `13`, todos `PS5`) con `id`, `name`, `platform`, `aliases` opcionales y ruta `image` (`/static/imagenes/...` o URL externa). No existe tabla `games` en base de datos.
+1. **Catálogo en código ([`api-cotizacionesplay/db/games.js`](api-cotizacionesplay/db/games.js))**: define el arreglo `games` con `id`, `name`, `platform`, `aliases` opcionales y ruta `image` (`/static/imagenes/...` o URL externa). No existe tabla `games` en base de datos.
 2. **Almacenamiento dual ([`api-cotizacionesplay/db/storage.js`](api-cotizacionesplay/db/storage.js))**:
    - Si `DATABASE_URL` está definida → **PostgreSQL** (`pg`, `createPostgresStorage`).
    - Si no → **SQLite local** nativo con `node:sqlite` (`DatabaseSync`, `createSqliteStorage`) en `SQLITE_PATH` o `api-cotizacionesplay/data/cotizaciones.sqlite`.
