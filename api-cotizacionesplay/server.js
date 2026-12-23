@@ -1,3 +1,4 @@
+import { searchMathogames, searchYoshiGame, searchFixGames } from "./scrapers/specialty.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -38,6 +39,9 @@ function parseBooleanEnv(value, fallback) {
  * Recibe (query, game) y devuelve { store, results[], success }.
  */
 const DEFAULT_STORES = [
+  { name: "mathogames", search: searchMathogames },
+  { name: "yoshigame", search: searchYoshiGame },
+  { name: "fixgames", search: searchFixGames },
   { name: "falabella", search: searchFalabella },
   { name: "paris", search: searchParis },
   { name: "sniper", search: searchSniper },

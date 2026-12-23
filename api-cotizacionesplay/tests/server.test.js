@@ -92,15 +92,18 @@ test("GET /api/games y GET /api/games/:id devuelven catálogo y 404 para IDs inv
     assert.equal(listBody.success, true);
     assert.ok(listBody.count >= 1);
     assert.deepEqual(
-      listBody.data.slice(-7).map((game) => game.name),
+      listBody.data.slice(-10).map((game) => `${game.name} (${game.platform})`),
       [
-        "Marvel's Wolverine",
-        "Death Stranding 2: On the Beach",
-        "Monster Hunter Wilds",
-        "Assassin's Creed Shadows",
-        "Ghost of Yotei Complete Edition",
-        "Silent Hill: Townfall",
-        "Helldivers 2",
+        "Assassin's Creed Black Flag Resynced (PS5)",
+        "Minecraft (PS5)",
+        "Minecraft (PS4)",
+        "The Last of Us Part II Remastered (PS5)",
+        "Elden Ring (PS5)",
+        "Stellar Blade (PS5)",
+        "EA Sports FC 26 (PS5)",
+        "Astro Bot (PS5)",
+        "Metal Gear Solid Delta (PS5)",
+        "Silent Hill f (PS5)",
       ]
     );
     assert.deepEqual(listBody.data[0].prices, []);
@@ -661,4 +664,21 @@ test("searchAllStores ejecuta tiendas con navegador después de las livianas y m
   );
   assert.ok(events.indexOf("end:fetch-1") < events.indexOf("start:browser-1"));
   assert.ok(events.indexOf("end:fetch-2") < events.indexOf("start:browser-1"));
+});
+
+test("filterRelevantResults descarta PS3 para juegos PS4 y PS5", () => {
+  const minecraftPs4 = { name: "Minecraft", platform: "PS4" };
+  const filtered = filterRelevantResults(
+    [
+      { name: "Minecraft PS3", price: 19990 },
+      { name: "Minecraft PlayStation 4", price: 24990 },
+      { name: "Minecraft PS5", price: 32990 },
+    ],
+    minecraftPs4,
+    "Minecraft PS4"
+  );
+  assert.deepEqual(
+    filtered.map((r) => r.name),
+    ["Minecraft PlayStation 4"]
+  );
 });

@@ -92,6 +92,78 @@ export const games = [
     aliases: ["Helldivers II", "HELLDIVERS 2"],
     image: "/static/imagenes/PS5 Helldivers 2 Cover.png",
   },
+  {
+    id: 14,
+    name: "Assassin's Creed Black Flag Resynced",
+    platform: "PS5",
+    aliases: ["Assassins Creed Black Flag Resynced"],
+    image: "/static/imagenes/PS5 Assassins Creed Black Flag Resynced Cover.webp",
+  },
+  {
+    id: 15,
+    name: "Minecraft",
+    platform: "PS5",
+    image: "/static/imagenes/PS5 Minecraft Cover.png",
+  },
+  {
+    id: 16,
+    name: "Minecraft",
+    platform: "PS4",
+    image: "/static/imagenes/PS4 Minecraft Cover.png",
+  },
+  {
+    id: 17,
+    name: "The Last of Us Part II Remastered",
+    platform: "PS5",
+    aliases: [
+      "The Last of Us Part 2 Remastered",
+      "The Last of Us Parte 2 Remastered",
+    ],
+    image: "https://media.falabella.com/falabellaCL/142450657_01/public",
+  },
+  {
+    id: 18,
+    name: "Elden Ring",
+    platform: "PS5",
+    image: "https://media.falabella.com/falabellaCL/148486287_01/public",
+  },
+  {
+    id: 19,
+    name: "Stellar Blade",
+    platform: "PS5",
+    image: "https://media.falabella.com/falabellaCL/139490182_01/public",
+  },
+  {
+    id: 20,
+    name: "EA Sports FC 26",
+    platform: "PS5",
+    aliases: ["FC 26"],
+    image: "https://media.falabella.com/falabellaCL/157069211_01/public",
+  },
+  {
+    id: 21,
+    name: "Astro Bot",
+    platform: "PS5",
+    image:
+      "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/3512be59-e6b7-41bd-9297-56199288f91e-d_nq_np_757341-mlu78302947186_082024-f.jpg?v=1772845328",
+  },
+  {
+    id: 22,
+    name: "Metal Gear Solid Delta",
+    platform: "PS5",
+    aliases: [
+      "Metal Gear Solid Delta: Snake Eater",
+      "Metal Gear Solid Snake Eater",
+    ],
+    image: "https://media.falabella.com/falabellaCL/147197285_01/public",
+  },
+  {
+    id: 23,
+    name: "Silent Hill f",
+    platform: "PS5",
+    image:
+      "https://cl-cenco-pim-resizer.ecomm.cencosud.com/unsafe/adaptive-fit-in/792x1068/prd-cl/product-medias/1bd2c458-229a-4412-bda0-9b221294273c/MKFEMHZSGM/MKFEMHZSGM-1/1790277859589-MKFEMHZSGM-1-1.jpg",
+  },
 ];
 
 // Cache de precios (simula una tabla de precios)

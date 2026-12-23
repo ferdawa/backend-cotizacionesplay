@@ -17,24 +17,39 @@ export const DEFAULT_SQLITE_PATH = path.resolve(
 );
 
 const catalogHistorySql = `
-  SELECT game_id, recorded_at, MIN(best_new_price) AS price
+  SELECT game_id, CASE WHEN recorded_at >= ? THEN recorded_at ELSE 0 END AS sample_time, MIN(best_new_price) AS price
   FROM price_history
-  WHERE recorded_at >= ? AND best_new_price > 0
-  GROUP BY game_id, recorded_at`;
+  WHERE best_new_price > 0
+  GROUP BY game_id, sample_time`;
+
+const chileDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" });
 
 function attachPriceTrends(states, rows) {
+  const daily = new Map();
   for (const row of rows) {
     const state = states.get(Number(row.game_id));
-    const time = Number(row.recorded_at);
+    const time = Number(row.sample_time);
     const price = Number(row.price);
     if (!state?.lastUpdate || time >= state.lastUpdate || !(price > 0)) continue;
 
+    if (!state.priceTrend) state.priceTrend = {};
     const trend = state.priceTrend;
+    trend.historicalLow = Math.min(trend.historicalLow ?? price, price);
+    if (!time) continue;
+    if (!daily.has(state)) daily.set(state, new Map());
+    const days = daily.get(state);
+    const day = chileDay.format(time);
+    days.set(day, Math.min(days.get(day) ?? price, price));
     state.priceTrend = {
+      ...trend,
       minimum: Math.min(trend?.minimum ?? price, price),
-      previous: !trend || time > trend.recordedAt ? price : trend.previous,
+      previous: !trend.recordedAt || time > trend.recordedAt ? price : trend.previous,
       recordedAt: Math.max(time, trend?.recordedAt ?? 0),
     };
+  }
+  for (const [state, days] of daily) {
+    state.priceTrend.days = days.size;
+    state.priceTrend.average = Math.round([...days.values()].reduce((sum, value) => sum + value, 0) / days.size);
   }
   return states;
 }
@@ -248,13 +263,13 @@ export function createMemoryStorage({
       const cutoff = catalogCutoff();
       const snapshots = new Map();
       for (const entry of history) {
-        if (entry.recordedAt < cutoff || !(entry.bestNewPrice > 0)) continue;
+        if (!(entry.bestNewPrice > 0)) continue;
         const key = `${entry.gameId}:${entry.recordedAt}`;
         const previous = snapshots.get(key);
         if (!previous || entry.bestNewPrice < previous.price) {
           snapshots.set(key, {
             game_id: entry.gameId,
-            recorded_at: entry.recordedAt,
+            sample_time: entry.recordedAt < cutoff ? 0 : entry.recordedAt,
             price: entry.bestNewPrice,
           });
         }

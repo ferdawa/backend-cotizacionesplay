@@ -44,6 +44,8 @@ async function searchSingleStore(store, game, candidates) {
               name: r.name,
               seller: r.seller || store.name,
               price: r.price,
+              ...(r.paymentMethod && { paymentMethod: r.paymentMethod }),
+              ...(r.transferPrice && { transferPrice: r.transferPrice }),
               currency: r.currency || "CLP",
               url: r.url,
               image: r.image,

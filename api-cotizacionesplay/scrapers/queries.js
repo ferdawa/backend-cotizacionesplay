@@ -58,6 +58,7 @@ const FOREIGN_PLATFORM_PATTERNS = {
     /\bxbsx\b/i,
     /\bxb1\b/i,
     /\bpc\b/i,
+    /\b(ps3|playstation\s*3)\b/i,
   ],
   PS4: [
     /\bswitch(?:\s*2)?\b/i,
@@ -66,6 +67,7 @@ const FOREIGN_PLATFORM_PATTERNS = {
     /\bxbsx\b/i,
     /\bxb1\b/i,
     /\bpc\b/i,
+    /\b(ps3|playstation\s*3)\b/i,
   ],
 };
 
