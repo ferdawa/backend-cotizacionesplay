@@ -1,0 +1,86 @@
+import { parse } from "node-html-parser";
+import { isRelevantResult } from "./queries.js";
+
+export function productUrl(store, input) {
+  if (typeof input !== "string" || input.length > 2048) throw Error("URL inválida");
+  const u = new URL(input);
+  const valid = store === "weplay"
+    ? ["www.weplay.cl", "weplay.cl"].includes(u.hostname) && /^\/[\w/-]+\.html$/i.test(u.pathname)
+    : store === "mercadolibre" && (
+      (["www.mercadolibre.cl","mercadolibre.cl"].includes(u.hostname) &&
+        /^\/(?:[\w-]+\/)?(?:p|up)\/MLCU?\d+\/?$/i.test(u.pathname)) ||
+      (u.hostname === "articulo.mercadolibre.cl" && /^\/MLC-\d+[-\w]*\/?$/i.test(u.pathname))
+    );
+  if (!valid || u.protocol !== "https:" || u.port || u.username || u.password) throw Error("Ficha inválida");
+  return u.origin + u.pathname;
+}
+
+async function documentAt(url) {
+  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
+  if (!response.ok || response.headers.get("cf-mitigated") === "challenge") {
+    await response.body?.cancel();
+    throw Error("HTTP " + response.status);
+  }
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of response.body) {
+    if ((bytes += chunk.length) > 3000000) throw Error("Documento demasiado grande");
+    chunks.push(chunk);
+  }
+  const html = Buffer.concat(chunks).toString("utf8");
+  if (/cf-chl-|<title>Just a moment/i.test(html)) throw Error("Verificación requerida");
+  return parse(html);
+}
+
+function price(value) {
+  const raw = String(value).trim().replace(/^\$\s*/, "");
+  const n = Number(/^\d{1,3}(?:\.\d{3})+$/.test(raw) ? raw.replaceAll(".", "") : raw);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+export async function readProduct(store, input, game) {
+  const url = productUrl(store, input);
+  const root = await documentAt(url);
+  const meta = key => root.querySelector('meta[property="' + key + '"],meta[itemprop="' + key + '"]')?.getAttribute("content");
+  function offer(name, amount, currency, availability, condition) {
+    if (/OutOfStock|SoldOut|Discontinued|out of stock/i.test(availability)) throw Error("Sin stock");
+    if (!name || !isRelevantResult(name, game, game.name)) throw Error("Título o plataforma incompatible");
+    if (currency !== "CLP" || !price(amount)) throw Error("Sin precio válido en CLP");
+    return { name: name + (/UsedCondition/i.test(condition) ? " (Usado)" : ""),
+      price: price(amount), currency, url };
+  }
+  for (const script of root.querySelectorAll('script[type="application/ld+json"]')) {
+    let data;
+    try { data = JSON.parse(script.rawText); } catch { continue; }
+    for (const item of [data].flat().flatMap(x => x?.["@graph"] ?? x)) {
+      if (![item?.["@type"]].flat().includes("Product")) continue;
+      const o = [item.offers].flat()[0];
+      if (o) return offer(item.name, o.price, o.priceCurrency, o.availability, o.itemCondition);
+    }
+  }
+  return offer(meta("og:title") || root.querySelector("h1")?.text.trim(),
+    meta("product:price:amount") || meta("price"), meta("product:price:currency") || meta("priceCurrency"),
+    meta("product:availability") || meta("availability"));
+}
+
+let pauseUntil = 0;
+export async function searchMercadoLibre(query) {
+  if (Date.now() < pauseUntil) throw Error("Mercado Libre temporalmente restringido");
+  let root;
+  try {
+    root = await documentAt("https://listado.mercadolibre.cl/" + encodeURIComponent(query.trim().replace(/\s+/g, "-")));
+  } catch (err) {
+    if (/403|429|Verificación/.test(err.message)) pauseUntil = Date.now() + 3600000;
+    throw err;
+  }
+  const results = [];
+  for (const card of root.querySelectorAll(".ui-search-layout__item")) {
+    const link = card.querySelector("a.poly-component__title, a.ui-search-link");
+    const amount = price(card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction")?.text);
+    if (!link || !amount) continue;
+    try {
+      results.push({ name: link.text.trim(), url: productUrl("mercadolibre", link.getAttribute("href")), price: amount, currency: "CLP" });
+    } catch { /* Ignore ads and off-site links. */ }
+  }
+  return { store: "mercadolibre", success: true, results };
+}

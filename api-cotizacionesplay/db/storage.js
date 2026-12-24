@@ -1,3 +1,4 @@
+import { linkStorage, linkSchema } from "./links.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -249,6 +250,7 @@ export function createMemoryStorage({
 
   return {
     kind: "memory",
+    ...linkStorage(),
     async init() {},
     async close() {},
     async getAllGameStates() {
@@ -337,6 +339,7 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
         db.exec("PRAGMA journal_mode = WAL;");
       }
       db.exec(`
+        ${linkSchema}
         CREATE TABLE IF NOT EXISTS game_snapshots (
           game_id INTEGER PRIMARY KEY,
           prices_json TEXT NOT NULL,
@@ -366,6 +369,8 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
 
   return {
     kind: "sqlite",
+    ...linkStorage((sql, values) => ensureDb().prepare(sql.replace(/\$(\d+)/g, "?$1"))
+      .all(Object.fromEntries(values.map((value, i) => [String(i + 1), value])))),
     filePath,
     async init() {
       if (!initPromise) {
@@ -559,6 +564,7 @@ export function createPostgresStorage({
     if (!initPromise) {
       initPromise = (async () => {
         await pool.query(`
+          ${linkSchema}
           CREATE TABLE IF NOT EXISTS game_snapshots (
             game_id INTEGER PRIMARY KEY,
             prices_json JSONB NOT NULL,
@@ -589,6 +595,10 @@ export function createPostgresStorage({
 
   return {
     kind: "postgres",
+    ...linkStorage(async (sql, values) => {
+      await ensureInit();
+      return (await pool.query(sql, values)).rows;
+    }),
     async init() {
       return ensureInit();
     },

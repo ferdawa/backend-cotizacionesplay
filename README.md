@@ -201,3 +201,16 @@ GitHub Actions ejecuta npm test en cada PR a main y push a main. Para que Render
 La prueba independiente **Validar scrapers** se ejecuta diariamente a las 14:23 UTC o manualmente desde Actions. Reprodúcela con npm run test:scrapers. Consulta las tiendas en serie con hasta dos títulos de muestra por tienda, sin actualizar precios ni conectar a PostgreSQL. Un bloqueo genera una advertencia. Si faltan resultados, comprueba el stock de las muestras antes de modificar selectores.
 
 Los trabajos requieren un repositorio público, usan Linux estándar y tienen un límite de diez minutos. No suben artefactos ni usan cachés de Actions.
+
+## Enlaces manuales y administración
+
+En Render, configura `ADMIN_TOKEN` como secreto del servicio backend. Genera un valor aleatorio de 32 bytes o más con un gestor de contraseñas. No lo guardes en el archivo .env del repositorio, GitHub ni el frontend. Sin una clave de al menos 32 caracteres el panel devuelve 503. Usa HTTPS en producción.
+
+Abre `/admin`, selecciona un juego y pega la ficha completa de WePlay o Mercado Libre Chile. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
+
+- **Probar ficha** intenta obtener un precio CLP sin modificar el catálogo. Solo registra el diagnóstico si la URL coincide con la guardada.
+- **Guardar** reemplaza la ficha para la próxima actualización. Cambiar la URL reinicia el diagnóstico y el último precio de referencia de ese enlace.
+- **Eliminar** restaura la búsqueda automática. El historial general se conserva.
+- Al actualizar se prioriza la ficha. Si falta stock o la lectura es incompatible se usa el buscador. Un bloqueo HTTP 403 o 429 detiene los intentos de esa tienda para esa actualización. El precio anterior de la ficha queda como referencia fechada.
+
+La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones PUT y DELETE en /api/admin/games/:id/links/:store y POST en esa ruta con el sufijo /test requieren Authorization Bearer. Para PUT y POST envía JSON con el campo url.

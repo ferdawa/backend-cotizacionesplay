@@ -1,4 +1,6 @@
 import { searchMathogames, searchYoshiGame, searchFixGames } from "./scrapers/specialty.js";
+import { installLinks } from "./services/productLinks.js";
+import { searchMercadoLibre } from "./scrapers/direct.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -39,6 +41,7 @@ function parseBooleanEnv(value, fallback) {
  * Recibe (query, game) y devuelve { store, results[], success }.
  */
 export const DEFAULT_STORES = [
+  { name: "mercadolibre", search: searchMercadoLibre },
   { name: "mathogames", search: searchMathogames },
   { name: "yoshigame", search: searchYoshiGame },
   { name: "fixgames", search: searchFixGames },
@@ -94,6 +97,7 @@ export function createApp({
   updates,
   storage,
   stores = DEFAULT_STORES,
+  adminToken = process.env.ADMIN_TOKEN,
   storeConcurrency = 1,
   cooldownMs = DEFAULT_COOLDOWN_MS,
   betweenGamesDelayMs = 2000,
@@ -130,6 +134,7 @@ export function createApp({
   // Middleware
   app.use(cors());
   app.use(express.json());
+  installLinks(app, resolvedStorage, catalog, adminToken);
 
   // Servir archivos estáticos
   app.use("/static", express.static(path.join(__dirname, "public", "static")));

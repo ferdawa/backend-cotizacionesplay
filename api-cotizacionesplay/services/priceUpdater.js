@@ -1,3 +1,4 @@
+import { withProductLinks } from "./productLinks.js";
 import {
   buildSearchCandidates,
   detectItemCondition,
@@ -166,11 +167,12 @@ export function createPriceUpdater({
   async function executeGameScrape(game) {
     console.log(`\n🎮 Actualizando precios para: ${game.name}`);
 
-    const results = await searchAllStores(game, stores, { concurrency: storeConcurrency });
+    const sources = await withProductLinks(game, stores, storage);
+    const results = await searchAllStores(game, sources, { concurrency: storeConcurrency });
     const successful = results.filter((r) => r.success && r.results.length > 0);
     const now = Date.now();
 
-    if (successful.length > 0) {
+    if (successful.length > 0 || sources.some(source => source.hasLink)) {
       await storage.saveGamePrices(game.id, successful, now);
     }
 
