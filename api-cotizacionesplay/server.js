@@ -38,7 +38,7 @@ function parseBooleanEnv(value, fallback) {
  * Cada tienda define su función de búsqueda.
  * Recibe (query, game) y devuelve { store, results[], success }.
  */
-const DEFAULT_STORES = [
+export const DEFAULT_STORES = [
   { name: "mathogames", search: searchMathogames },
   { name: "yoshigame", search: searchYoshiGame },
   { name: "fixgames", search: searchFixGames },

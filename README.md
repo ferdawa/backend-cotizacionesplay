@@ -193,3 +193,11 @@ Sirve archivos estáticos desde `api-cotizacionesplay/public/static/`.
 ## 📄 Licencia
 
 ISC
+
+## Validación automática
+
+GitHub Actions ejecuta npm test en cada PR a main y push a main. Para que Render espere a que pase esta validación, selecciona **After CI Checks Pass** en Settings → Auto-Deploy.
+
+La prueba independiente **Validar scrapers** se ejecuta diariamente a las 14:23 UTC o manualmente desde Actions. Reprodúcela con npm run test:scrapers. Consulta las tiendas en serie con hasta dos títulos de muestra por tienda, sin actualizar precios ni conectar a PostgreSQL. Un bloqueo genera una advertencia. Si faltan resultados, comprueba el stock de las muestras antes de modificar selectores.
+
+Los trabajos requieren un repositorio público, usan Linux estándar y tienen un límite de diez minutos. No suben artefactos ni usan cachés de Actions.
