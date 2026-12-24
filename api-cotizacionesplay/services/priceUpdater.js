@@ -141,6 +141,7 @@ export function createPriceUpdater({
   storage,
   stores,
   cooldownMs,
+  storeConcurrency = 1,
   betweenGamesDelayMs = 2000,
   autoUpdateOnStartup = false,
   autoUpdateIntervalMs = 0,
@@ -148,6 +149,8 @@ export function createPriceUpdater({
   startupDelayMs = 1500,
 }) {
   const inFlightGames = new Map();
+  let queue = Promise.resolve();
+  let activeGameId = null;
   let inFlightCatalog = null;
   let startupTimer = null;
   let intervalTimer = null;
@@ -163,7 +166,7 @@ export function createPriceUpdater({
   async function executeGameScrape(game) {
     console.log(`\n🎮 Actualizando precios para: ${game.name}`);
 
-    const results = await searchAllStores(game, stores);
+    const results = await searchAllStores(game, stores, { concurrency: storeConcurrency });
     const successful = results.filter((r) => r.success && r.results.length > 0);
     const now = Date.now();
 
@@ -206,9 +209,18 @@ export function createPriceUpdater({
       return inFlightGames.get(game.id);
     }
 
-    const promise = executeGameScrape(game).finally(() => {
-      inFlightGames.delete(game.id);
+    // Both manual requests and scheduled batches share one worker per process.
+    const promise = queue.then(async () => {
+      activeGameId = game.id;
+      try {
+        return await executeGameScrape(game);
+      } finally {
+        activeGameId = null;
+        inFlightGames.delete(game.id);
+      }
     });
+    // Discard the previous result and keep processing after a failed write.
+    queue = promise.then(() => undefined, () => undefined);
 
     inFlightGames.set(game.id, promise);
     return promise;
@@ -354,6 +366,10 @@ export function createPriceUpdater({
     isUpdatingAll: () => Boolean(inFlightCatalog),
     getStatus: () => ({
       storageKind: storage.kind,
+      activeGameId,
+      queuedGameIds: [...inFlightGames.keys()].filter(id => id !== activeGameId),
+      storeConcurrency,
+      nodeRssMiB: Math.round(process.memoryUsage.rss() / 1048576),
       isUpdatingAll: Boolean(inFlightCatalog),
       inFlightGameIds: [...inFlightGames.keys()],
       scheduler: {

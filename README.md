@@ -19,7 +19,7 @@ El catálogo de `GET /api/games` incluye precios guardados y, cuando hay histori
    - Al arrancar (`storage.init()`), crea automáticamente las tablas `game_snapshots` (último estado cacheado y timestamp `updated_at` para cooldowns) y `price_history` + índice `idx_price_history_game_time`.
 3. **Orquestación, bloqueos y scheduler ([`api-cotizacionesplay/services/priceUpdater.js`](api-cotizacionesplay/services/priceUpdater.js))**:
    - `inFlightGames` evita scrapes paralelos del mismo juego; `inFlightCatalog` evita ejecuciones simultáneas de actualización masiva (`POST /api/update-all` responde `409 Conflict`).
-   - `searchAllStores` divide tiendas en livianas (`fetch`, concurrencia `2`) y con navegador (`usesBrowser: true`, ejecutadas en serie **después** de las livianas para minimizar picos de RAM).
+   - El actualizador procesa un juego por vez y comparte solicitudes simultáneas del mismo juego. Consulta las tiendas HTTP con concurrencia 1 por defecto y después las de navegador en serie.
    - Si una actualización no obtiene resultados válidos con precio (`successful.length === 0`), **no sobrescribe** los snapshots previos ni activa el cooldown.
    - El scheduler de arranque (`AUTO_UPDATE_ON_STARTUP=true`) y periódico (`AUTO_UPDATE_INTERVAL_MINUTES=360`) actualiza solo juegos sin caché o vencidos según `PRICE_TTL_MINUTES`.
 4. **Búsqueda en cascada y filtrado ([`api-cotizacionesplay/scrapers/queries.js`](api-cotizacionesplay/scrapers/queries.js))**:
@@ -34,9 +34,9 @@ El catálogo de `GET /api/games` incluye precios guardados y, cuando hay histori
   - `paris` ([`scrapers/paris.js`](api-cotizacionesplay/scrapers/paris.js)): `fetch` + extracción de JSON-LD (`ItemList` en `<script type="application/ld+json">`).
   - `sniper`, `8bits`, `bestmart` ([`scrapers/shopify.js`](api-cotizacionesplay/scrapers/shopify.js), [`sniper.js`](api-cotizacionesplay/scrapers/sniper.js), [`8bits.js`](api-cotizacionesplay/scrapers/8bits.js), [`bestmart.js`](api-cotizacionesplay/scrapers/bestmart.js)): tiendas Shopify vía `fetch` a `/search/suggest.json`; filtran productos agotados (`available === false`) y precios `<= 0`.
   - `todojuegos` ([`scrapers/todojuegos.js`](api-cotizacionesplay/scrapers/todojuegos.js)): `fetch` a `buscador_ajax.asp`, normaliza sin tildes ni plataforma y parsea la tabla HTML.
-  - `weplay` ([`scrapers/weplay.js`](api-cotizacionesplay/scrapers/weplay.js)): usa `puppeteer-extra` + `stealth` en modo baja memoria (cola `withBrowserLock`, intercepción de `image`/`media`/`font`/`stylesheet`, `waitUntil: "domcontentloaded"`, viewport `1280x720`, flags de memoria). Desactivable con `ENABLE_WEPLAY=false`.
+  - [WePlay](api-cotizacionesplay/scrapers/weplay.js) lee primero el HTML. Solo carga Chromium si necesita JavaScript y la tienda acepta la consulta.
 - **Bloqueos externos (no intentar evadir controles anti-bot)**:
-  - **Weplay en Render**: Cloudflare suele responder `HTTP 403` a IPs de datacenter y Chromium exige bastante RAM en el plan gratuito de 512 MB. Si falla o excede memoria en Render, usar `ENABLE_WEPLAY=false` o escalar instancia.
+  - Si WePlay devuelve HTTP 403, se informa el error sin abrir Chromium. Las demás tiendas continúan.
   - **Ripley (`simple.ripley.cl`)** y **MercadoLibre (`listado.mercadolibre.cl` / `api.mercadolibre.com/sites/MLC/search`)**: bloqueados con `HTTP 403` / verificación anti-bot (y API de ML requiere OAuth autorizado), incluso en URLs directas de producto.
 
 ---
@@ -77,8 +77,8 @@ AUTO_UPDATE_ON_STARTUP=true
 AUTO_UPDATE_INTERVAL_MINUTES=360
 PRICE_TTL_MINUTES=360
 
-# Opcional: desactivar Weplay en entornos donde Cloudflare bloquee la IP o la RAM sea limitada
-# ENABLE_WEPLAY=false
+# En Render se recomienda procesar una tienda por vez
+STORE_CONCURRENCY=1
 ```
 
 > `server.js` carga `api-cotizacionesplay/.env` respecto a su propia ubicación, por lo que funciona ejecutando tanto desde la raíz como desde `api-cotizacionesplay/`.
@@ -106,7 +106,7 @@ Por defecto escucha en `http://localhost:3001`.
 - **Variables recomendadas en Render:**
   - `NODE_ENV=production`
   - `DATABASE_URL` (Internal Database URL de Render Postgres o URL externa de Neon/Supabase; el disco local de Render gratuito es efímero entre reinicios).
-  - `ENABLE_WEPLAY=false` (opcional si Cloudflare bloquea la IP de Render o para mantener el consumo bajo 512 MB).
+  - `STORE_CONCURRENCY` admite 1 (predeterminado) o 2 tiendas HTTP simultáneas. En `/api/status` revisa `activeGameId`, `queuedGameIds`, `storeConcurrency` y `nodeRssMiB`. La memoria de Node excluye los procesos de Chromium. Comprueba el consumo total en Render.
 - **Puerto:** Render asigna `PORT` automáticamente; no fijarlo manualmente.
 - **CORS:** habilitado globalmente con `cors()` para el frontend desplegado en Cloudflare Workers.
 

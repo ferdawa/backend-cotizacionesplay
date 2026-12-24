@@ -549,6 +549,7 @@ export function createPostgresStorage({
     customPool ||
     new Pool({
       connectionString,
+      max: 4,
       ssl: resolvePostgresSsl(connectionString, ssl),
     });
 
@@ -693,12 +694,24 @@ export function createPostgresStorage({
       const whereClause = conditions.join(" AND ");
       const direction = order === "desc" ? "DESC" : "ASC";
 
+      // Transfer only the requested page and the three rows needed for the summary.
       const { rows } = await pool.query(
-        `SELECT * FROM price_history WHERE ${whereClause} ORDER BY recorded_at ${direction}, id ${direction}`,
-        params
+        `WITH ranked AS (
+          SELECT id, COUNT(*) OVER () AS total,
+            ROW_NUMBER() OVER (ORDER BY recorded_at ${direction}, id ${direction}) AS position,
+            ROW_NUMBER() OVER (ORDER BY best_price, recorded_at ${direction}, id ${direction}) AS low_rank,
+            ROW_NUMBER() OVER (ORDER BY best_price DESC, recorded_at ${direction}, id ${direction}) AS high_rank,
+            ROW_NUMBER() OVER (ORDER BY best_new_price NULLS LAST, recorded_at ${direction}, id ${direction}) AS new_rank
+          FROM price_history WHERE ${whereClause}
+        )
+        SELECT h.*, ranked.total, ranked.position
+        FROM ranked JOIN price_history h ON h.id = ranked.id
+        WHERE ranked.position <= $${paramIdx} OR low_rank = 1 OR high_rank = 1 OR new_rank = 1
+        ORDER BY ranked.position`,
+        [...params, limit]
       );
 
-      const formattedAll = rows.map(formatHistoryRow);
+      const formatted = rows.map(formatHistoryRow);
       const { rows: snapRows } = await pool.query(
         "SELECT prices_json FROM game_snapshots WHERE game_id = $1",
         [gameId]
@@ -706,10 +719,9 @@ export function createPostgresStorage({
       const latestPrices =
         snapRows.length > 0 ? safeParsePrices(snapRows[0].prices_json) : [];
 
-      return {
-        history: formattedAll.slice(0, limit),
-        summary: buildHistorySummary(formattedAll, latestPrices),
-      };
+      const summary = buildHistorySummary(formatted, latestPrices);
+      summary.entriesCount = Number(rows[0]?.total ?? formatted.length);
+      return { history: formatted.slice(0, limit), summary };
     },
   };
 }

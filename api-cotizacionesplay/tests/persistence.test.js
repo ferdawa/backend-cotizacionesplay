@@ -394,7 +394,7 @@ test("createPostgresStorage ejecuta esquema, transacciones e historial contra Po
       return { rows: row ? [{ prices_json: row.prices_json }] : [] };
     }
 
-    if (normalized.startsWith("SELECT * FROM price_history")) {
+    if (normalized.startsWith("WITH ranked AS")) {
       return { rows: historyRows.filter((r) => r.game_id === params[0]) };
     }
 

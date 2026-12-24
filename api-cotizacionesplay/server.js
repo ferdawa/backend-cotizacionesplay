@@ -94,6 +94,7 @@ export function createApp({
   updates,
   storage,
   stores = DEFAULT_STORES,
+  storeConcurrency = 1,
   cooldownMs = DEFAULT_COOLDOWN_MS,
   betweenGamesDelayMs = 2000,
   autoUpdateOnStartup = false,
@@ -114,6 +115,7 @@ export function createApp({
     catalog,
     storage: resolvedStorage,
     stores,
+    storeConcurrency,
     cooldownMs,
     betweenGamesDelayMs,
     autoUpdateOnStartup,
@@ -383,6 +385,7 @@ if (isEntrypoint) {
 
   const app = createApp({
     storage,
+    storeConcurrency: Number(process.env.STORE_CONCURRENCY) === 2 ? 2 : 1,
     autoUpdateOnStartup,
     autoUpdateIntervalMs: autoUpdateIntervalMinutes * 60 * 1000,
     priceTtlMs: priceTtlMinutes * 60 * 1000,
