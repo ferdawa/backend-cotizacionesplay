@@ -93,7 +93,10 @@ test("catálogo protegido persiste cambios, evita duplicados y no reutiliza IDs"
   assert.equal((await fetch(base + "admin/games", { method: "POST" })).status, 401);
   assert.equal((await change("POST", "", game)).status, 409);
   assert.equal((await change("POST", "", { ...game, image: "javascript:x" })).status, 400);
-  const created = await (await change("POST", "", { ...game, edition: "Gold" })).json();
+  assert.equal((await change("POST", "", { ...game, edition: "Gold", releaseDate: "2027-02-29" })).status, 400);
+  const created = await (await change("POST", "", { ...game, edition: "Gold", releaseDate: "2027-03-01", preorder: true })).json();
+  assert.equal(created.releaseDate, "2027-03-01");
+  assert.equal(created.preorder, true);
   assert.equal(created.id, 2);
   assert.equal(created.name, "Minecraft Gold");
   assert.equal((await change("PUT", "/2", { ...game, platform: "PS4", aliases: ["Mine"] })).status, 200);

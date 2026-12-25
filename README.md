@@ -221,3 +221,7 @@ La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones P
 - La tabla catalog_changes conserva las modificaciones al catálogo inicial entre reinicios. Al retirar un juego se reserva su ID y se conserva el historial. Esta configuración presupone una instancia de la API.
 - POST /api/admin/games/:id/stores/:store/update procesa una tienda en la cola compartida. Reemplaza solo sus ofertas y agrega solo sus precios al historial. No cambia la fecha de actualización global.
 - GET /api/admin/health muestra el último resultado de cada tienda desde el arranque, la cola y la memoria residente del proceso Node. Todas estas rutas requieren ADMIN_TOKEN.
+
+### Fechas del catálogo
+
+El panel acepta releaseDate en formato AAAA-MM-DD o vacío y preorder como booleano. Una preventa puede quedar sin fecha. El frontend usa la fecha de Chile para retirar los estrenos pasados del listado de próximos lanzamientos. Los juegos existentes no requieren migración.

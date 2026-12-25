@@ -18,7 +18,14 @@ function normalizeGame(body, id) {
   if (!Array.isArray(raw) || raw.length > 8) throw Error("Se permiten hasta ocho alias.");
   const aliases = [...new Set(raw.map(alias => clean(alias, 150)).filter(Boolean))];
   const name = [title, edition].filter(Boolean).join(" ");
-  return { id, name, title, edition, image, platform, aliases };
+  const releaseDate = body.releaseDate ?? "";
+  if (releaseDate !== "" && (typeof releaseDate !== "string" ||
+      !/^\d{4}-\d\d-\d\d$/.test(releaseDate) ||
+      !Number.isFinite(Date.parse(releaseDate)) ||
+      new Date(releaseDate).toISOString().slice(0, 10) !== releaseDate)) {
+    throw Error("Fecha de lanzamiento inválida.");
+  }
+  return { id, name, title, edition, image, platform, aliases, releaseDate, preorder: body.preorder === true };
 }
 
 // Use the same slug as the public game route.
