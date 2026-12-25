@@ -1,10 +1,21 @@
+import { parseProduct } from "./specialty.js";
 import { parse } from "node-html-parser";
 import { isRelevantResult } from "./queries.js";
+
+const domains = new Map(Object.entries({
+  mathogames: "mathogames.cl", yoshigame: "yoshigame.cl", fixgames: "fixgames.cl",
+  falabella: "falabella.com", paris: "paris.cl", sniper: "sniper.cl",
+  "8bits": "8-bits.cl", bestmart: "bestmart.cl", todojuegos: "todojuegos.cl",
+}));
 
 export function productUrl(store, input) {
   if (typeof input !== "string" || input.length > 2048) throw Error("URL inválida");
   const u = new URL(input);
-  const valid = store === "weplay"
+  const domain = domains.get(store);
+  const valid = domain
+    ? [domain, "www." + domain].includes(u.hostname) && u.pathname.length > 1 &&
+      !/^(?:\/search|\/buscar|\/busqueda|\/login|\/admin)(?:\/|$)/i.test(u.pathname)
+    : store === "weplay"
     ? ["www.weplay.cl", "weplay.cl"].includes(u.hostname) && /^\/[\w/-]+\.html$/i.test(u.pathname)
     : store === "mercadolibre" && (
       (["www.mercadolibre.cl","mercadolibre.cl"].includes(u.hostname) &&
@@ -12,7 +23,15 @@ export function productUrl(store, input) {
       (u.hostname === "articulo.mercadolibre.cl" && /^\/MLC-\d+[-\w]*\/?$/i.test(u.pathname))
     );
   if (!valid || u.protocol !== "https:" || u.port || u.username || u.password) throw Error("Ficha inválida");
-  return u.origin + u.pathname;
+  const clean = new URL(u.origin + u.pathname);
+  if (store === "bestmart" || store === "8bits") clean.hostname = domain;
+  if (store === "todojuegos") {
+    for (const [key, value] of u.searchParams) {
+      if (/^(?:id|codigo|cod|id_producto|idproducto|sku)$/i.test(key) && /^[\w-]+$/.test(value))
+        clean.searchParams.set(key, value);
+    }
+  }
+  return clean.href;
 }
 
 async function documentAt(url) {
@@ -42,9 +61,17 @@ export async function readProduct(store, input, game) {
   const url = productUrl(store, input);
   const root = await documentAt(url);
   const meta = key => root.querySelector('meta[property="' + key + '"],meta[itemprop="' + key + '"]')?.getAttribute("content");
+  const matches = name => name && [game.name, ...(game.aliases || [])]
+    .some(query => isRelevantResult(name, game, query));
+  if (store === "mathogames") {
+    const item = parseProduct(root.toString(), url, "Mathogames");
+    if (!item) throw Error("Sin stock o precio no disponible");
+    if (!matches(item.name)) throw Error("Título o plataforma incompatible");
+    return item;
+  }
   function offer(name, amount, currency, availability, condition) {
     if (/OutOfStock|SoldOut|Discontinued|out of stock/i.test(availability)) throw Error("Sin stock");
-    if (!name || !isRelevantResult(name, game, game.name)) throw Error("Título o plataforma incompatible");
+    if (!matches(name)) throw Error("Título o plataforma incompatible");
     if (currency !== "CLP" || !price(amount)) throw Error("Sin precio válido en CLP");
     return { name: name + (/UsedCondition/i.test(condition) ? " (Usado)" : ""),
       price: price(amount), currency, url };

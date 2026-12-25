@@ -92,7 +92,7 @@ function findGameByParam(catalog, rawId) {
  * Construye la aplicación Express con dependencias inyectables para facilitar pruebas.
  */
 export function createApp({
-  catalog = games,
+  catalog: seed = games,
   prices,
   updates,
   storage,
@@ -113,7 +113,18 @@ export function createApp({
       prices: prices || new Map(),
       updates: updates || new Map(),
     });
-  const readyPromise = Promise.resolve(resolvedStorage.init());
+  const catalog = [...seed];
+  const ids = new Set(seed.map(g => g.id));
+  const readyPromise = Promise.resolve(resolvedStorage.init()).then(async () => {
+    const merged = new Map(seed.map(g => [g.id, g]));
+    for (const game of await resolvedStorage.catalogChanges?.() || []) {
+      ids.add(game.id);
+      if (game.deleted) merged.delete(game.id);
+      else merged.set(game.id, game);
+    }
+    catalog.splice(0, catalog.length, ...merged.values());
+  });
+  app.locals.ready = readyPromise;
 
   const updater = createPriceUpdater({
     catalog,
@@ -134,7 +145,8 @@ export function createApp({
   // Middleware
   app.use(cors());
   app.use(express.json());
-  installLinks(app, resolvedStorage, catalog, adminToken);
+  app.use("/api", async (req, res, next) => { await readyPromise; next(); });
+  installLinks(app, resolvedStorage, catalog, adminToken, { updater, ids, stores });
 
   // Servir archivos estáticos
   app.use("/static", express.static(path.join(__dirname, "public", "static")));
@@ -396,6 +408,7 @@ if (isEntrypoint) {
     priceTtlMs: priceTtlMinutes * 60 * 1000,
   });
 
+  await app.locals.ready;
   const server = app.listen(PORT, () => {
     console.log(`\n🚀 Servidor corriendo en http://localhost:${PORT}`);
     console.log(`💾 Persistencia activa: ${storage.kind}`);

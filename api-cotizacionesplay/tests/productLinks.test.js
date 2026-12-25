@@ -74,3 +74,63 @@ test("Mercado Libre acepta metadatos CLP y resultados de búsqueda", async t => 
   page = '<div class="ui-search-layout__item"><a class="poly-component__title" href="' + ml + '">Minecraft PS5</a><div class="poly-price__current"><span class="andes-money-amount__fraction">29.990</span></div></div>';
   assert.equal((await searchMercadoLibre("Minecraft PS5")).results[0].price, 29990);
 });
+
+test("catálogo protegido persiste cambios, evita duplicados y no reutiliza IDs", async t => {
+  const storage = createSqliteStorage({ filePath: ":memory:" });
+  t.after(() => storage.close());
+  const token = "a".repeat(32);
+  function start() {
+    const server = createApp({ storage, catalog: [game], adminToken: token }).listen(0);
+    t.after(() => server.close());
+    return "http://127.0.0.1:" + server.address().port + "/api/";
+  }
+  const base = start();
+  function change(method, id = "", body = {}) {
+    return fetch(base + "admin/games" + id, { method, headers: {
+      Authorization: "Bearer " + token, "Content-Type": "application/json"
+    }, body: JSON.stringify(body) });
+  }
+  assert.equal((await fetch(base + "admin/games", { method: "POST" })).status, 401);
+  assert.equal((await change("POST", "", game)).status, 409);
+  assert.equal((await change("POST", "", { ...game, image: "javascript:x" })).status, 400);
+  const created = await (await change("POST", "", { ...game, edition: "Gold" })).json();
+  assert.equal(created.id, 2);
+  assert.equal(created.name, "Minecraft Gold");
+  assert.equal((await change("PUT", "/2", { ...game, platform: "PS4", aliases: ["Mine"] })).status, 200);
+  assert.equal((await change("DELETE", "/1")).status, 200);
+  const list = await (await fetch(start() + "games")).json();
+  assert.equal(list.data.length, 1);
+  assert.deepEqual(list.data[0].aliases, ["Mine"]);
+  assert.equal(list.data[0].platform, "PS4");
+  assert.equal((await change("DELETE", "/2")).status, 200);
+  assert.equal((await (await change("POST", "", game)).json()).id, 3);
+});
+
+test("actualizar una tienda preserva las otras ofertas, historial y fecha global", async t => {
+  const storage = createSqliteStorage({ filePath: ":memory:" });
+  t.after(() => storage.close());
+  const calls = [];
+  const stores = ["weplay", "paris"].map(name => ({ name, async search() {
+    calls.push(name);
+    return { success: true, results: [{ name: "Minecraft PS5", price: calls.length * 10000 }] };
+  }}));
+  const app = createApp({ storage, catalog: [game], stores, adminToken: "a".repeat(32) });
+  await app.locals.ready;
+  await app.locals.updater.updateGame(game);
+  const before = await storage.getGameState(1);
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const base = "http://127.0.0.1:" + server.address().port + "/api/admin/";
+  const path = base + "games/1/stores/paris/update";
+  const headers = { Authorization: "Bearer " + "a".repeat(32) };
+  assert.equal((await fetch(path, { method: "POST" })).status, 401);
+  assert.equal((await (await fetch(path, { method: "POST", headers })).json()).price, 30000);
+  assert.deepEqual(calls, ["weplay", "paris", "paris"]);
+  const after = await storage.getGameState(1);
+  assert.deepEqual(after.prices.map(p => p.bestPrice), [10000, 30000]);
+  assert.equal(after.lastUpdate, before.lastUpdate);
+  assert.equal((await storage.getPriceHistory(1)).history.length, 3);
+  const health = await (await fetch(base + "health", { headers })).json();
+  assert.equal(health.stores[1].status, "Con precios");
+  assert.ok(health.nodeRssMiB > 0);
+});

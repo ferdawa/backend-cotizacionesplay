@@ -284,11 +284,11 @@ export function createMemoryStorage({
         lastUpdate: updates.get(gameId) ?? null,
       };
     },
-    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now(), changed = successfulStores, recordedAt = updatedAtMs) {
       prices.set(gameId, successfulStores);
       updates.set(gameId, updatedAtMs);
 
-      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      const records = extractHistoryRecords(gameId, changed, recordedAt);
       for (const record of records) {
         history.push({
           id: nextId++,
@@ -420,9 +420,9 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
         lastUpdate: Number(row.updated_at),
       };
     },
-    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now(), changed = successfulStores, recordedAt = updatedAtMs) {
       const database = ensureDb();
-      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      const records = extractHistoryRecords(gameId, changed, recordedAt);
       const pricesJson = JSON.stringify(successfulStores);
 
       const upsertSnapshot = database.prepare(`
@@ -635,9 +635,9 @@ export function createPostgresStorage({
         lastUpdate: Number(rows[0].updated_at),
       };
     },
-    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now()) {
+    async saveGamePrices(gameId, successfulStores, updatedAtMs = Date.now(), changed = successfulStores, recordedAt = updatedAtMs) {
       await ensureInit();
-      const records = extractHistoryRecords(gameId, successfulStores, updatedAtMs);
+      const records = extractHistoryRecords(gameId, changed, recordedAt);
       const client = await pool.connect();
 
       try {

@@ -206,7 +206,7 @@ Los trabajos requieren un repositorio público, usan Linux estándar y tienen un
 
 En Render, configura `ADMIN_TOKEN` como secreto del servicio backend. Genera un valor aleatorio de 32 bytes o más con un gestor de contraseñas. No lo guardes en el archivo .env del repositorio, GitHub ni el frontend. Sin una clave de al menos 32 caracteres el panel devuelve 503. Usa HTTPS en producción.
 
-Abre `/admin`, selecciona un juego y pega la ficha completa de WePlay o Mercado Libre Chile. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
+Abre `/admin`, selecciona un juego y pega la ficha completa de una de las 11 tiendas. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros de seguimiento y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
 
 - **Probar ficha** intenta obtener un precio CLP sin modificar el catálogo. Solo registra el diagnóstico si la URL coincide con la guardada.
 - **Guardar** reemplaza la ficha para la próxima actualización. Cambiar la URL reinicia el diagnóstico y el último precio de referencia de ese enlace.
@@ -214,3 +214,10 @@ Abre `/admin`, selecciona un juego y pega la ficha completa de WePlay o Mercado 
 - Al actualizar se prioriza la ficha. Si falta stock o la lectura es incompatible se usa el buscador. Un bloqueo HTTP 403 o 429 detiene los intentos de esa tienda para esa actualización. El precio anterior de la ficha queda como referencia fechada.
 
 La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones PUT y DELETE en /api/admin/games/:id/links/:store y POST en esa ruta con el sufijo /test requieren Authorization Bearer. Para PUT y POST envía JSON con el campo url.
+
+### Catálogo y operaciones por tienda
+
+- POST /api/admin/games crea un juego. PUT y DELETE /api/admin/games/:id lo editan o retiran del catálogo. Se aceptan title, platform (PS4 o PS5), edition, image (HTTPS o /static/) y aliases (hasta ocho). El título público incluye la edición.
+- La tabla catalog_changes conserva las modificaciones al catálogo inicial entre reinicios. Al retirar un juego se reserva su ID y se conserva el historial. Esta configuración presupone una instancia de la API.
+- POST /api/admin/games/:id/stores/:store/update procesa una tienda en la cola compartida. Reemplaza solo sus ofertas y agrega solo sus precios al historial. No cambia la fecha de actualización global.
+- GET /api/admin/health muestra el último resultado de cada tienda desde el arranque, la cola y la memoria residente del proceso Node. Todas estas rutas requieren ADMIN_TOKEN.

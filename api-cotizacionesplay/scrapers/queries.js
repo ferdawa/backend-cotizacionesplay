@@ -48,7 +48,7 @@ const STOPWORDS = new Set([
 ]);
 
 const NON_GAME_PATTERN =
-  /\b(funko|pop\s+(?:games|heroes)|amiibo|figura|estatuilla|peluche|polera|tazon|consola|control\s+inalambrico|dualsense|lector\s+de\s+disco|lente\s+de\s+realidad|playstation\s+vr2|memoria)\b/i;
+  /\b(funko|pop\s+(?:games|heroes)|amiibo|figura|estatuilla|peluche|polera|tazon|consola|control\s+(?:inalambrico|gta|ps[45])|accesorios|dualsense|lector\s+de\s+disco|lente\s+de\s+realidad|playstation\s+vr2|memoria)\b/i;
 
 const FOREIGN_PLATFORM_PATTERNS = {
   PS5: [

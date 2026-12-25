@@ -25,7 +25,7 @@ async function searchSingleStore(store, game, candidates) {
         };
       }
 
-      const relevant = filterRelevantResults(
+      const relevant = result.direct ? result.results : filterRelevantResults(
         result.results || [],
         game,
         query
@@ -164,15 +164,30 @@ export function createPriceUpdater({
     lastBatchSummary: null,
   };
 
-  async function executeGameScrape(game) {
+  const health = new Map();
+  const single = new Set();
+
+  async function executeGameScrape(game, selected) {
     console.log(`\n🎮 Actualizando precios para: ${game.name}`);
 
-    const sources = await withProductLinks(game, stores, storage);
+    const sources = await withProductLinks(game, selected ? [selected] : stores, storage);
     const results = await searchAllStores(game, sources, { concurrency: storeConcurrency });
     const successful = results.filter((r) => r.success && r.results.length > 0);
     const now = Date.now();
 
-    if (successful.length > 0 || sources.some(source => source.hasLink)) {
+    for (const r of results) {
+      health.set(r.store, {
+        store: r.store, checked: now, game: game.name,
+        status: !r.success ? (/403|429|restri|cloudflare|verificaci/i.test(r.error) ? "Bloqueo" : "Error")
+          : r.results.length ? "Con precios" : "Sin resultados",
+        count: r.results.length,
+      });
+    }
+    if (selected) {
+      const state = await storage.getGameState(game.id);
+      const rest = state.prices.filter(p => p.store !== selected.name);
+      await storage.saveGamePrices(game.id, [...rest, ...successful], state.lastUpdate ?? 0, successful, now);
+    } else if (successful.length > 0 || sources.some(source => source.hasLink)) {
       await storage.saveGamePrices(game.id, successful, now);
     }
 
@@ -189,6 +204,18 @@ export function createPriceUpdater({
       totalCount: results.length,
       nextUpdateAvailable: new Date(now + cooldownMs).toISOString(),
     };
+  }
+
+  function updateStore(game, store) {
+    if (single.has(game.id) || inFlightGames.has(game.id)) return null;
+    single.add(game.id);
+    const task = queue.then(async () => {
+      activeGameId = game.id;
+      try { return await executeGameScrape(game, store); }
+      finally { activeGameId = null; single.delete(game.id); }
+    });
+    queue = task.then(() => undefined, () => undefined);
+    return task;
   }
 
   async function updateGame(game, { checkCooldown = true } = {}) {
@@ -247,7 +274,7 @@ export function createPriceUpdater({
       const allResults = [];
       let scrapedCount = 0;
 
-      for (const game of catalog) {
+      for (const game of [...catalog]) {
         if (onlyStale) {
           const state = await storage.getGameState(game.id);
           if (
@@ -272,6 +299,7 @@ export function createPriceUpdater({
           );
         }
 
+        if (!catalog.includes(game)) continue;
         console.log(`\n📦 Procesando: ${game.name}`);
         const outcome = await updateGame(game, { checkCooldown: false });
         scrapedCount += 1;
@@ -362,6 +390,8 @@ export function createPriceUpdater({
 
   return {
     updateGame,
+    updateStore,
+    storeHealth: () => stores.map(s => health.get(s.name) || { store: s.name, status: "Pendiente" }),
     updateCatalog,
     startScheduler,
     stopScheduler,
@@ -369,11 +399,11 @@ export function createPriceUpdater({
     getStatus: () => ({
       storageKind: storage.kind,
       activeGameId,
-      queuedGameIds: [...inFlightGames.keys()].filter(id => id !== activeGameId),
+      queuedGameIds: [...new Set([...inFlightGames.keys(), ...single])].filter(id => id !== activeGameId),
       storeConcurrency,
       nodeRssMiB: Math.round(process.memoryUsage.rss() / 1048576),
       isUpdatingAll: Boolean(inFlightCatalog),
-      inFlightGameIds: [...inFlightGames.keys()],
+      inFlightGameIds: [...new Set([...inFlightGames.keys(), ...single])],
       scheduler: {
         running: schedulerRunning,
         autoUpdateOnStartup,

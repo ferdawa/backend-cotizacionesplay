@@ -1,3 +1,4 @@
+import { installCatalog } from "./catalog.js";
 import { timingSafeEqual } from "node:crypto";
 import { productUrl, readProduct } from "../scrapers/direct.js";
 
@@ -26,7 +27,7 @@ export async function withProductLinks(game, stores, storage) {
       if (!tried) {
         tried = true;
         const { item, status } = await probe(game, store.name, row.url, storage);
-        if (item) return { success: true, results: [item] };
+        if (item) return { success: true, direct: true, results: [item] };
         if (/HTTP (403|429)|Verificación/.test(status)) return { success: false, error: status };
       }
       return store.search(query, target);
@@ -34,7 +35,7 @@ export async function withProductLinks(game, stores, storage) {
   });
 }
 
-export function installLinks(app, storage, catalog, token) {
+export function installLinks(app, storage, catalog, token, options) {
   function authorize(req, res, next) {
     res.set("Cache-Control", "no-store");
     if (!token || token.length < 32) return res.status(503).json({ error: "Configura ADMIN_TOKEN en el backend (mínimo 32 caracteres)." });
@@ -50,11 +51,12 @@ export function installLinks(app, storage, catalog, token) {
     if (!game) return res.sendStatus(404);
     res.set("Cache-Control", "no-store").json(await storage.getLinks(game.id));
   });
+  installCatalog(app, authorize, catalog, storage, options);
   app.get("/api/admin/session", authorize, (req, res) => res.sendStatus(204));
   const path = "/api/admin/games/:id/links/:store";
   function validate(req, res, next) {
     req.game = catalog.find(g => g.id === Number(req.params.id));
-    if (!req.game || !["mercadolibre","weplay"].includes(req.params.store)) return res.sendStatus(404);
+    if (!req.game || !options.stores.some(s => s.name === req.params.store)) return res.sendStatus(404);
     if (req.method !== "DELETE") {
       try { req.link = productUrl(req.params.store, req.body?.url); }
       catch { return res.status(400).json({ error: "Usa la URL HTTPS completa de una ficha de esta tienda." }); }
