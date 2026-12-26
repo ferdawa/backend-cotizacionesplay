@@ -1,8 +1,10 @@
+import { digitalOffer, exchange } from "./playstation.js";
 import { parseProduct } from "./specialty.js";
 import { parse } from "node-html-parser";
 import { isRelevantResult } from "./queries.js";
 
 const domains = new Map(Object.entries({
+  abc: "abc.cl", lider: "lider.cl", spdigital: "spdigital.cl", pcfactory: "pcfactory.cl",
   mathogames: "mathogames.cl", yoshigame: "yoshigame.cl", fixgames: "fixgames.cl",
   falabella: "falabella.com", paris: "paris.cl", sniper: "sniper.cl",
   "8bits": "8-bits.cl", bestmart: "bestmart.cl", todojuegos: "todojuegos.cl",
@@ -12,7 +14,9 @@ export function productUrl(store, input) {
   if (typeof input !== "string" || input.length > 2048) throw Error("URL inválida");
   const u = new URL(input);
   const domain = domains.get(store);
-  const valid = domain
+  const valid = store === "psstore"
+    ? u.hostname === "store.playstation.com" && /^\/es-cl\/product\/[A-Z0-9_-]+\/?$/.test(u.pathname)
+    : domain
     ? [domain, "www." + domain].includes(u.hostname) && u.pathname.length > 1 &&
       !/^(?:\/search|\/buscar|\/busqueda|\/login|\/admin)(?:\/|$)/i.test(u.pathname)
     : store === "weplay"
@@ -34,7 +38,7 @@ export function productUrl(store, input) {
   return clean.href;
 }
 
-async function documentAt(url) {
+export async function documentAt(url, raw = false) {
   const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
   if (!response.ok || response.headers.get("cf-mitigated") === "challenge") {
     await response.body?.cancel();
@@ -48,7 +52,7 @@ async function documentAt(url) {
   }
   const html = Buffer.concat(chunks).toString("utf8");
   if (/cf-chl-|<title>Just a moment/i.test(html)) throw Error("Verificación requerida");
-  return parse(html);
+  return raw ? html : parse(html);
 }
 
 function price(value) {
@@ -59,6 +63,19 @@ function price(value) {
 
 export async function readProduct(store, input, game) {
   const url = productUrl(store, input);
+  if (store === "psstore") {
+    const id = url.split("/").filter(Boolean).pop();
+    if ((id.includes("-CUSA") && game.platform !== "PS4") ||
+        (id.includes("-PPSA") && game.platform !== "PS5")) throw Error("Título o plataforma incompatible");
+    const html = await documentAt(url, true);
+    for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]+?)<\/script>/gi)) {
+      let product;
+      try { product = JSON.parse(match[1]); } catch { continue; }
+      if (product?.["@type"] === "Product")
+        return digitalOffer(product, url, game, product.offers?.priceCurrency === "USD" ? await exchange() : null);
+    }
+    throw Error("Sin precio de compra");
+  }
   const root = await documentAt(url);
   const meta = key => root.querySelector('meta[property="' + key + '"],meta[itemprop="' + key + '"]')?.getAttribute("content");
   const matches = name => name && [game.name, ...(game.aliases || [])]

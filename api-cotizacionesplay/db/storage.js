@@ -20,7 +20,7 @@ export const DEFAULT_SQLITE_PATH = path.resolve(
 const catalogHistorySql = `
   SELECT game_id, CASE WHEN recorded_at >= ? THEN recorded_at ELSE 0 END AS sample_time, MIN(best_new_price) AS price
   FROM price_history
-  WHERE best_new_price > 0
+  WHERE best_new_price > 0 AND format = 'physical'
   GROUP BY game_id, sample_time`;
 
 const chileDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" });
@@ -62,12 +62,23 @@ function catalogCutoff() {
 /**
  * Normaliza los registros de historial a partir de las tiendas con resultados.
  */
+function splitFormats(stores) {
+  return stores.flatMap(entry => {
+    if (!entry.results?.length) return [{ ...entry, format: entry.format || "physical" }];
+    return ["physical", "digital"].flatMap(format => {
+      const results = entry.results.filter(r => (r.format || "physical") === format && r.price > 0);
+      if (!results.length) return [];
+      return [{ ...entry, format, results, bestPrice: Math.min(...results.map(r => r.price)) }];
+    });
+  });
+}
+
 export function extractHistoryRecords(gameId, successfulStores, recordedAtMs) {
   if (!Array.isArray(successfulStores) || successfulStores.length === 0) {
     return [];
   }
 
-  return successfulStores
+  return splitFormats(successfulStores)
     .map((storeEntry) => {
       const validResults = Array.isArray(storeEntry.results)
         ? storeEntry.results
@@ -90,7 +101,7 @@ export function extractHistoryRecords(gameId, successfulStores, recordedAtMs) {
 
       return {
         gameId,
-        store: storeEntry.store,
+        store: storeEntry.store, format: storeEntry.format,
         bestPrice: Math.round(bestPrice),
         bestNewPrice: bestNewOffer ? Math.round(bestNewOffer.price) : null,
         currency: bestOffer?.currency || "CLP",
@@ -143,7 +154,7 @@ function formatHistoryRow(row) {
   return {
     id: Number(row.id),
     gameId: Number(row.game_id ?? row.gameId),
-    store: row.store,
+    store: row.store, format: row.format || "physical",
     bestPrice: Number(row.best_price ?? row.bestPrice),
     bestNewPrice:
       row.best_new_price != null
@@ -265,7 +276,7 @@ export function createMemoryStorage({
       const cutoff = catalogCutoff();
       const snapshots = new Map();
       for (const entry of history) {
-        if (!(entry.bestNewPrice > 0)) continue;
+        if (entry.format === "digital" || !(entry.bestNewPrice > 0)) continue;
         const key = `${entry.gameId}:${entry.recordedAt}`;
         const previous = snapshots.get(key);
         if (!previous || entry.bestNewPrice < previous.price) {
@@ -298,9 +309,10 @@ export function createMemoryStorage({
     },
     async getPriceHistory(gameId, rawQuery = {}) {
       const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+      const format = rawQuery.format === "digital" ? "digital" : "physical";
       const matching = history
         .filter((item) => {
-          if (item.gameId !== gameId) return false;
+          if ((item.format || "physical") !== format || item.gameId !== gameId) return false;
           if (store && item.store.toLowerCase() !== store) return false;
           if (sinceMs !== null && item.recordedAt < sinceMs) return false;
           return true;
@@ -316,7 +328,7 @@ export function createMemoryStorage({
       const latestPrices = prices.get(gameId) || [];
       return {
         history: sorted.slice(0, limit),
-        summary: buildHistorySummary(matching, latestPrices),
+        summary: buildHistorySummary(matching, splitFormats(latestPrices).filter(p => p.format === format)),
       };
     },
   };
@@ -363,6 +375,9 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
         CREATE INDEX IF NOT EXISTS idx_price_history_game_time
           ON price_history (game_id, recorded_at, id);
       `);
+      if (!db.prepare("PRAGMA table_info(price_history)").all().some(column => column.name === "format")) {
+        db.exec("ALTER TABLE price_history ADD COLUMN format TEXT NOT NULL DEFAULT 'physical'");
+      }
     }
     return db;
   }
@@ -436,8 +451,8 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
       const insertHistory = database.prepare(`
         INSERT INTO price_history (
           game_id, store, best_price, best_new_price, currency,
-          offers_count, best_offer_name, best_offer_url, condition, recorded_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          offers_count, best_offer_name, best_offer_url, condition, recorded_at, format
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
       database.exec("BEGIN");
@@ -454,7 +469,7 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
             rec.bestOfferName,
             rec.bestOfferUrl,
             rec.condition,
-            rec.recordedAt
+            rec.recordedAt, rec.format
           );
         }
         database.exec("COMMIT");
@@ -466,9 +481,10 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
     async getPriceHistory(gameId, rawQuery = {}) {
       const database = ensureDb();
       const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+      const format = rawQuery.format === "digital" ? "digital" : "physical";
 
-      const conditions = ["game_id = ?"];
-      const params = [gameId];
+      const conditions = ["game_id = ?", "format = ?"];
+      const params = [gameId, format];
 
       if (store) {
         conditions.push("LOWER(store) = ?");
@@ -496,7 +512,7 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
 
       return {
         history: formattedAll.slice(0, limit),
-        summary: buildHistorySummary(formattedAll, latestPrices),
+        summary: buildHistorySummary(formattedAll, splitFormats(latestPrices).filter(p => p.format === format)),
       };
     },
   };
@@ -585,6 +601,7 @@ export function createPostgresStorage({
             recorded_at BIGINT NOT NULL
           );
 
+          ALTER TABLE price_history ADD COLUMN IF NOT EXISTS format TEXT NOT NULL DEFAULT 'physical';
           CREATE INDEX IF NOT EXISTS idx_price_history_game_time
             ON price_history (game_id, recorded_at, id);
         `);
@@ -658,8 +675,8 @@ export function createPostgresStorage({
             `
             INSERT INTO price_history (
               game_id, store, best_price, best_new_price, currency,
-              offers_count, best_offer_name, best_offer_url, condition, recorded_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+              offers_count, best_offer_name, best_offer_url, condition, recorded_at, format
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             `,
             [
               rec.gameId,
@@ -671,7 +688,7 @@ export function createPostgresStorage({
               rec.bestOfferName,
               rec.bestOfferUrl,
               rec.condition,
-              rec.recordedAt,
+              rec.recordedAt, rec.format,
             ]
           );
         }
@@ -687,10 +704,11 @@ export function createPostgresStorage({
     async getPriceHistory(gameId, rawQuery = {}) {
       await ensureInit();
       const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
+      const format = rawQuery.format === "digital" ? "digital" : "physical";
 
-      const conditions = ["game_id = $1"];
-      const params = [gameId];
-      let paramIdx = 2;
+      const conditions = ["game_id = $1", "format = $2"];
+      const params = [gameId, format];
+      let paramIdx = 3;
 
       if (store) {
         conditions.push(`LOWER(store) = $${paramIdx++}`);
@@ -729,7 +747,7 @@ export function createPostgresStorage({
       const latestPrices =
         snapRows.length > 0 ? safeParsePrices(snapRows[0].prices_json) : [];
 
-      const summary = buildHistorySummary(formatted, latestPrices);
+      const summary = buildHistorySummary(formatted, splitFormats(latestPrices).filter(p => p.format === format));
       summary.entriesCount = Number(rows[0]?.total ?? formatted.length);
       return { history: formatted.slice(0, limit), summary };
     },

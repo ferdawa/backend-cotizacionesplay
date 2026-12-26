@@ -10,7 +10,9 @@ async function searchSingleStore(store, game, candidates) {
   const triedQueries = [];
 
   try {
-    for (const query of candidates) {
+    if (store.manualOnly && !store.hasLink)
+      return { store: store.name, success: true, results: [], error: "Requiere enlace manual" };
+    for (const query of store.once ? [primaryQuery] : candidates) {
       triedQueries.push(query);
       const result = await store.search(query, game);
 
@@ -30,7 +32,7 @@ async function searchSingleStore(store, game, candidates) {
         game,
         query
       );
-      const withPrice = relevant.filter((r) => r.price > 0);
+      const withPrice = relevant.filter((r) => r.price > 0 || (r.originalUSD > 0 && r.price == null));
       if (withPrice.length > 0) {
         withPrice.sort((a, b) => a.price - b.price);
 
@@ -45,6 +47,8 @@ async function searchSingleStore(store, game, candidates) {
               name: r.name,
               seller: r.seller || store.name,
               price: r.price,
+              format: r.format || (/\b(digital|descargable|código de descarga)\b/i.test(r.name) ? "digital" : "physical"),
+              ...(r.originalUSD && { originalUSD: r.originalUSD, fx: r.fx }),
               ...(r.paymentMethod && { paymentMethod: r.paymentMethod }),
               ...(r.transferPrice && { transferPrice: r.transferPrice }),
               currency: r.currency || "CLP",
@@ -178,7 +182,7 @@ export function createPriceUpdater({
     for (const r of results) {
       health.set(r.store, {
         store: r.store, checked: now, game: game.name,
-        status: !r.success ? (/403|429|restri|cloudflare|verificaci/i.test(r.error) ? "Bloqueo" : "Error")
+        status: r.error === "Requiere enlace manual" ? "Enlace manual" : !r.success ? (/403|429|restri|cloudflare|verificaci/i.test(r.error) ? "Bloqueo" : "Error")
           : r.results.length ? "Con precios" : "Sin resultados",
         count: r.results.length,
       });

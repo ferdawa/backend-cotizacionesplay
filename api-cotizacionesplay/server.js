@@ -1,6 +1,7 @@
 import { searchMathogames, searchYoshiGame, searchFixGames } from "./scrapers/specialty.js";
 import { installLinks } from "./services/productLinks.js";
 import { searchMercadoLibre } from "./scrapers/direct.js";
+import { retailStores } from "./scrapers/retail.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -41,6 +42,7 @@ function parseBooleanEnv(value, fallback) {
  * Recibe (query, game) y devuelve { store, results[], success }.
  */
 export const DEFAULT_STORES = [
+  ...retailStores,
   { name: "mercadolibre", search: searchMercadoLibre },
   { name: "mathogames", search: searchMathogames },
   { name: "yoshigame", search: searchYoshiGame },

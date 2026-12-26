@@ -206,7 +206,7 @@ Los trabajos requieren un repositorio público, usan Linux estándar y tienen un
 
 En Render, configura `ADMIN_TOKEN` como secreto del servicio backend. Genera un valor aleatorio de 32 bytes o más con un gestor de contraseñas. No lo guardes en el archivo .env del repositorio, GitHub ni el frontend. Sin una clave de al menos 32 caracteres el panel devuelve 503. Usa HTTPS en producción.
 
-Abre `/admin`, selecciona un juego y pega la ficha completa de una de las 11 tiendas. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros de seguimiento y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
+Abre `/admin`, selecciona un juego y pega la ficha completa de una de las 16 tiendas. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros de seguimiento y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
 
 - **Probar ficha** intenta obtener un precio CLP sin modificar el catálogo. Solo registra el diagnóstico si la URL coincide con la guardada.
 - **Guardar** reemplaza la ficha para la próxima actualización. Cambiar la URL reinicia el diagnóstico y el último precio de referencia de ese enlace.
@@ -225,3 +225,11 @@ La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones P
 ### Fechas del catálogo
 
 El panel acepta releaseDate en formato AAAA-MM-DD o vacío y preorder como booleano. Una preventa puede quedar sin fecha. El frontend usa la fecha de Chile para retirar los estrenos pasados del listado de próximos lanzamientos. Los juegos existentes no requieren migración.
+
+## Comparación por formato
+
+- PlayStation Store Chile usa las fichas oficiales de 22 combinaciones de título y plataforma del catálogo inicial. Para juegos nuevos o títulos renombrados, agrega la URL HTTPS de la ficha chilena en el panel. Ghost of Yotei base y la edición completa se mantienen separados.
+- La conversión de USD a CLP usa [Frankfurter](https://frankfurter.dev/) con una caché de una hora. Si la cotización falta o tiene siete días de antigüedad, se conserva el precio original en USD sin incluirlo en el ranking ni el historial CLP.
+- ABC consulta la categoría pública de juegos. Lider consulta una página de resultados por plataforma y exige stock explícito. Se reutilizan resultados durante una hora. La cobertura depende de las fichas que devuelve cada página.
+- PC Factory y SP Digital requieren enlaces manuales. La lectura solo funciona si la ficha permite acceso y contiene un precio CLP compatible. Sin enlace no se ejecuta ninguna solicitud a esas tiendas.
+- GET /api/games/:id/history acepta format=physical (predeterminado) o format=digital. En el arranque se agrega la columna format a price_history si falta. Los registros anteriores se tratan como físicos. Los indicadores generales de mínimos y rebajas siguen usando copias físicas nuevas.

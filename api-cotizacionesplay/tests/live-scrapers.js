@@ -3,7 +3,8 @@ import { DEFAULT_STORES } from "../server.js";
 
 // Fixed fixtures independent of the current catalog. Never save prices.
 async function check(store) {
-  const first = store.name === "mathogames" ? "Silent Hill Townfall" : "Ghost of Yotei";
+  if (store.manualOnly) return "Solo enlaces manuales";
+  const first = store.name === "abc" ? "EA Sports FC 25" : store.name === "mathogames" ? "Silent Hill Townfall" : "Ghost of Yotei";
   for (const name of [first, "Minecraft"]) {
     const game = { name, platform: "PS5" };
     const response = await store.search(name + " PS5", game);
@@ -17,6 +18,7 @@ async function check(store) {
     );
     return valid ? "OK" : "Revisar nombre, precio o enlace";
   }
+  if (["abc", "lider"].includes(store.name)) return "Sin stock en la muestra";
   return "Sin resultados para ambos juegos. Revisar stock o selectores";
 }
 
@@ -26,12 +28,13 @@ for (const store of DEFAULT_STORES) {
   try {
     status = await check(store);
   } catch (error) {
-    status = /403|429|cloudflare/i.test(error.message)
+    status = /403|429|cloudflare|restringido/i.test(error.message)
       ? "Acceso restringido o límite de solicitudes"
       : "Error de conexión o del scraper";
   }
   report.push('| ' + store.name + ' | ' + status + ' |');
-  if (status.startsWith("Acceso restringido")) {
+  if (status === "Solo enlaces manuales") continue;
+  if (status.startsWith("Acceso restringido") || status === "Sin stock en la muestra") {
     console.warn("::warning title=" + store.name + "::" + status);
   } else if (status !== "OK") {
     console.error("::error title=" + store.name + "::" + status);

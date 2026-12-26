@@ -6,7 +6,7 @@ export async function probe(game, store, url, storage) {
   let item, status;
   try {
     item = await readProduct(store, url, game);
-    status = "Verificado";
+    status = item.price ? "Verificado" : "Sin conversión a CLP";
   } catch (e) {
     status = e.name === "TimeoutError" ? "Tiempo agotado" :
       /^(HTTP \d{3}$|Sin stock|Título o plataforma|Sin precio|Documento demasiado|Verificación requerida)/.test(e.message)
@@ -28,7 +28,7 @@ export async function withProductLinks(game, stores, storage) {
         tried = true;
         const { item, status } = await probe(game, store.name, row.url, storage);
         if (item) return { success: true, direct: true, results: [item] };
-        if (/HTTP (403|429)|Verificación/.test(status)) return { success: false, error: status };
+        if (store.manualOnly || store.name === "psstore" || /HTTP (403|429)|Verificación/.test(status)) return { success: false, error: status };
       }
       return store.search(query, target);
     }};
