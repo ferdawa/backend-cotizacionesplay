@@ -25,7 +25,9 @@ function normalizeGame(body, id) {
       new Date(releaseDate).toISOString().slice(0, 10) !== releaseDate)) {
     throw Error("Fecha de lanzamiento inválida.");
   }
-  return { id, name, title, edition, image, platform, aliases, releaseDate, preorder: body.preorder === true };
+  const genre = clean(body.genre ?? "", 70);
+  const developer = clean(body.developer ?? "", 100);
+  return { id, name, title, edition, image, platform, genre, developer, aliases, releaseDate, preorder: body.preorder === true };
 }
 
 // Use the same slug as the public game route.

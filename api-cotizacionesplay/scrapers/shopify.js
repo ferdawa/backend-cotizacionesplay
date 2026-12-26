@@ -42,6 +42,8 @@ export function parseShopifySuggestJson(payload, { baseUrl, seller }) {
         url: normalizeShopifyUrl(product.url, baseUrl),
         image: normalizeShopifyUrl(rawImage, baseUrl),
         price,
+        ...(product.available === true && { availability: "stock" }),
+        ...(Number(product.compare_at_price) > price && { normalPrice: Number(product.compare_at_price) }),
         currency: "CLP",
       };
     })

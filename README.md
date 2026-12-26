@@ -157,6 +157,11 @@ Devuelve todos los juegos del catálogo junto con `prices`, `lastUpdate` (ISO o 
 Detalle de un juego por ID entero. Retorna `404` si el ID no existe o no es entero válido.
 
 ### `GET /api/games/:id/history`
+
+Con `series=daily` devuelve en `data.history` los mínimos por día de Santiago, tienda y formato. Cada fila incluye `day`, `store`, `format`, `bestPrice` y `bestNewPrice`. Usa `days=7`, `30`, `90` o `365`, u omite el parámetro para consultar todo el historial. La serie incluye ambos formatos.
+
+Sin `series=daily` se conserva la consulta de registros individuales.
+
 Devuelve el historial por tienda y un resumen estadístico (`entriesCount`, `currentBestPrice`, `lowestEver`, `highestEver`, `lowestNewEver`).
 
 Query params opcionales:

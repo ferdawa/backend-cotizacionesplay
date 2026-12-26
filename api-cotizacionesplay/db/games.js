@@ -4,12 +4,18 @@
 export const games = [
   {
     id: 1,
+    genre: "Acción",
+    developer: "Sucker Punch Productions",
+    releaseDate: "2025-10-02",
     name: "Ghost of Yotei",
     platform: "PS5",
     image: "/static/imagenes/PS5 Ghost Of Yotei Cover.png",
   },
   {
     id: 2,
+    genre: "Terror",
+    developer: "Remedy Entertainment",
+    releaseDate: "2023-10-27",
     name: "Alan Wake 2 Deluxe Edition",
     platform: "PS5",
     aliases: ["Alan Wake II", "Alan Wake 2"],
@@ -17,6 +23,9 @@ export const games = [
   },
   {
     id: 3,
+    genre: "Acción",
+    developer: "Santa Monica Studio",
+    releaseDate: "2022-11-09",
     name: "God of War Ragnarök",
     platform: "PS5",
     aliases: ["God of War Ragnarok"],
@@ -24,6 +33,9 @@ export const games = [
   },
   {
     id: 4,
+    genre: "Acción",
+    developer: "Insomniac Games",
+    releaseDate: "2023-10-20",
     name: "Spider-Man 2",
     platform: "PS5",
     aliases: ["Marvel's Spider-Man 2"],
@@ -31,6 +43,9 @@ export const games = [
   },
   {
     id: 5,
+    genre: "Conducción/Carreras",
+    developer: "Fuse Games",
+    releaseDate: "2026-10-06",
     name: "Star Wars: Galactic Racer",
     platform: "PS5",
     aliases: ["Star Wars Galactic Racer"],
@@ -38,6 +53,9 @@ export const games = [
   },
   {
     id: 6,
+    genre: "Acción",
+    developer: "Rockstar Games",
+    releaseDate: "2026-11-19",
     name: "GTA 6",
     platform: "PS5",
     aliases: ["GTA VI", "Grand Theft Auto VI", "Grand Theft Auto 6"],
@@ -45,6 +63,9 @@ export const games = [
   },
   {
     id: 7,
+    genre: "Acción",
+    developer: "Insomniac Games",
+    releaseDate: "2026-09-15",
     name: "Marvel's Wolverine",
     platform: "PS5",
     aliases: ["Wolverine", "Marvel Wolverine"],
@@ -52,6 +73,9 @@ export const games = [
   },
   {
     id: 8,
+    genre: "Acción",
+    developer: "Kojima Productions",
+    releaseDate: "2025-06-26",
     name: "Death Stranding 2: On the Beach",
     platform: "PS5",
     aliases: ["Death Stranding 2", "Death Stranding II"],
@@ -59,6 +83,9 @@ export const games = [
   },
   {
     id: 9,
+    genre: "Acción",
+    developer: "Capcom",
+    releaseDate: "2025-02-28",
     name: "Monster Hunter Wilds",
     platform: "PS5",
     aliases: ["Monster Hunter: Wilds"],
@@ -66,6 +93,9 @@ export const games = [
   },
   {
     id: 10,
+    genre: "Juegos de rol",
+    developer: "Ubisoft Québec",
+    releaseDate: "2025-03-20",
     name: "Assassin's Creed Shadows",
     platform: "PS5",
     aliases: ["Assassin's Creed: Shadows"],
@@ -73,6 +103,9 @@ export const games = [
   },
   {
     id: 11,
+    genre: "Acción",
+    developer: "Sucker Punch Productions",
+    releaseDate: "2026-08-12",
     name: "Ghost of Yotei Complete Edition",
     platform: "PS5",
     aliases: ["Ghost of Yotei Edición Completa"],
@@ -80,6 +113,9 @@ export const games = [
   },
   {
     id: 12,
+    genre: "Terror",
+    developer: "Screen Burn",
+    releaseDate: "2026-09-24",
     name: "Silent Hill: Townfall",
     platform: "PS5",
     aliases: ["Silent Hill Townfall"],
@@ -87,6 +123,9 @@ export const games = [
   },
   {
     id: 13,
+    genre: "Acción",
+    developer: "Arrowhead Game Studios",
+    releaseDate: "2024-02-08",
     name: "Helldivers 2",
     platform: "PS5",
     aliases: ["Helldivers II", "HELLDIVERS 2"],
@@ -94,6 +133,9 @@ export const games = [
   },
   {
     id: 14,
+    genre: "Aventura",
+    developer: "Ubisoft Singapore",
+    releaseDate: "2026-07-09",
     name: "Assassin's Creed Black Flag Resynced",
     platform: "PS5",
     aliases: ["Assassins Creed Black Flag Resynced"],
@@ -101,18 +143,27 @@ export const games = [
   },
   {
     id: 15,
+    genre: "Aventura",
+    developer: "Mojang Studios",
+    releaseDate: "2024-10-22",
     name: "Minecraft",
     platform: "PS5",
     image: "/static/imagenes/PS5 Minecraft Cover.png",
   },
   {
     id: 16,
+    genre: "Aventura",
+    developer: "Mojang Studios",
+    releaseDate: "2019-12-10",
     name: "Minecraft",
     platform: "PS4",
     image: "/static/imagenes/PS4 Minecraft Cover.png",
   },
   {
     id: 17,
+    genre: "Aventura",
+    developer: "Naughty Dog",
+    releaseDate: "2024-01-19",
     name: "The Last of Us Part II Remastered",
     platform: "PS5",
     aliases: [
@@ -123,18 +174,27 @@ export const games = [
   },
   {
     id: 18,
+    genre: "Juegos de rol",
+    developer: "FromSoftware",
+    releaseDate: "2022-02-25",
     name: "Elden Ring",
     platform: "PS5",
     image: "https://media.falabella.com/falabellaCL/148486287_01/public",
   },
   {
     id: 19,
+    genre: "Aventura",
+    developer: "Shift Up",
+    releaseDate: "2024-04-26",
     name: "Stellar Blade",
     platform: "PS5",
     image: "https://media.falabella.com/falabellaCL/139490182_01/public",
   },
   {
     id: 20,
+    genre: "Deportes",
+    developer: "EA Canada / EA Romania",
+    releaseDate: "2025-09-26",
     name: "EA Sports FC 26",
     platform: "PS5",
     aliases: ["FC 26"],
@@ -142,6 +202,9 @@ export const games = [
   },
   {
     id: 21,
+    genre: "Acción",
+    developer: "Team Asobi",
+    releaseDate: "2024-09-06",
     name: "Astro Bot",
     platform: "PS5",
     image:
@@ -149,6 +212,9 @@ export const games = [
   },
   {
     id: 22,
+    genre: "Acción",
+    developer: "Konami / Virtuos",
+    releaseDate: "2025-08-28",
     name: "Metal Gear Solid Delta",
     platform: "PS5",
     aliases: [
@@ -159,6 +225,9 @@ export const games = [
   },
   {
     id: 23,
+    genre: "Terror",
+    developer: "NeoBards Entertainment",
+    releaseDate: "2025-09-25",
     name: "Silent Hill f",
     platform: "PS5",
     image:

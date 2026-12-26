@@ -122,7 +122,7 @@ export function createApp({
     for (const game of await resolvedStorage.catalogChanges?.() || []) {
       ids.add(game.id);
       if (game.deleted) merged.delete(game.id);
-      else merged.set(game.id, game);
+      else merged.set(game.id, { ...merged.get(game.id), ...game });
     }
     catalog.splice(0, catalog.length, ...merged.values());
   });
@@ -257,6 +257,12 @@ export function createApp({
         });
       }
 
+      if (req.query.series === "daily") {
+        const days = Number(req.query.days);
+        const since = [7, 30, 90, 365].includes(days) ? Date.now() - days * 86400000 : 0;
+        const history = await resolvedStorage.getDailyPrices(gameId, since);
+        return res.json({ success: true, data: { gameId, history } });
+      }
       const { history, summary } = await resolvedStorage.getPriceHistory(
         gameId,
         req.query

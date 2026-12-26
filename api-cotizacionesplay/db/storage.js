@@ -23,7 +23,7 @@ const catalogHistorySql = `
   WHERE best_new_price > 0 AND format = 'physical'
   GROUP BY game_id, sample_time`;
 
-const chileDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" });
+const chileDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Santiago" });
 
 function attachPriceTrends(states, rows) {
   const daily = new Map();
@@ -307,6 +307,22 @@ export function createMemoryStorage({
         });
       }
     },
+    async getDailyPrices(gameId, since) {
+      const rows = history.filter(r => r.gameId === gameId && r.recordedAt >= since);
+      const days = new Map();
+      for (const r of rows) {
+        const day = chileDay.format(r.recordedAt);
+        const format = r.format || "physical";
+        const key = [day, format, r.store].join("|");
+        const current = days.get(key);
+        if (!current || current.bestPrice > r.bestPrice) days.set(key, {
+          day, format, store: r.store, bestPrice: r.bestPrice, bestNewPrice: current?.bestNewPrice ?? null
+        });
+        const entry = days.get(key);
+        if (r.bestNewPrice) entry.bestNewPrice = Math.min(entry.bestNewPrice || Infinity, r.bestNewPrice);
+      }
+      return [...days.values()];
+    },
     async getPriceHistory(gameId, rawQuery = {}) {
       const { store, sinceMs, limit, order } = normalizeHistoryQuery(rawQuery);
       const format = rawQuery.format === "digital" ? "digital" : "physical";
@@ -347,6 +363,7 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
         fs.mkdirSync(path.dirname(filePath), { recursive: true });
       }
       db = new DatabaseSync(filePath);
+      db.function("chile_day", value => chileDay.format(Number(value)));
       if (filePath !== ":memory:") {
         db.exec("PRAGMA journal_mode = WAL;");
       }
@@ -477,6 +494,13 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
         database.exec("ROLLBACK");
         throw err;
       }
+    },
+    async getDailyPrices(gameId, since) {
+      const db = ensureDb();
+      return db.prepare(`SELECT chile_day(recorded_at) AS day, format, store,
+        MIN(best_price) AS bestPrice, MIN(best_new_price) AS bestNewPrice
+        FROM price_history WHERE game_id = ? AND recorded_at >= ?
+        GROUP BY day, format, store ORDER BY day`).all(gameId, since);
     },
     async getPriceHistory(gameId, rawQuery = {}) {
       const database = ensureDb();
@@ -700,6 +724,15 @@ export function createPostgresStorage({
       } finally {
         client.release();
       }
+    },
+    async getDailyPrices(gameId, since) {
+      await ensureInit();
+      const { rows } = await pool.query(`SELECT
+        to_char(to_timestamp(recorded_at / 1000.0) AT TIME ZONE 'America/Santiago', 'YYYY-MM-DD') AS day,
+        format, store, MIN(best_price) AS "bestPrice", MIN(best_new_price) AS "bestNewPrice"
+        FROM price_history WHERE game_id = $1 AND recorded_at >= $2
+        GROUP BY day, format, store ORDER BY day`, [gameId, since]);
+      return rows;
     },
     async getPriceHistory(gameId, rawQuery = {}) {
       await ensureInit();

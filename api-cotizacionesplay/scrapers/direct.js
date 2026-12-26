@@ -72,7 +72,12 @@ export async function readProduct(store, input, game) {
       let product;
       try { product = JSON.parse(match[1]); } catch { continue; }
       if (product?.["@type"] === "Product")
-        return digitalOffer(product, url, game, product.offers?.priceCurrency === "USD" ? await exchange() : null);
+      {
+        const item = digitalOffer(product, url, game, product.offers?.priceCurrency === "USD" ? await exchange() : null);
+        const before = html.match(/data-qa="mfeCtaMain#offer\d+#originalPrice"[^>]*>US\$([0-9.]+)/)?.[1];
+        if (item.fx && Number(before) > item.originalUSD) item.normalPrice = Math.round(Number(before) * item.fx.rate);
+        return item;
+      }
     }
     throw Error("Sin precio de compra");
   }
@@ -91,7 +96,7 @@ export async function readProduct(store, input, game) {
     if (!matches(name)) throw Error("Título o plataforma incompatible");
     if (currency !== "CLP" || !price(amount)) throw Error("Sin precio válido en CLP");
     return { name: name + (/UsedCondition/i.test(condition) ? " (Usado)" : ""),
-      price: price(amount), currency, url };
+      price: price(amount), currency, url, availability: /InStock/i.test(availability) ? "stock" : undefined };
   }
   for (const script of root.querySelectorAll('script[type="application/ld+json"]')) {
     let data;

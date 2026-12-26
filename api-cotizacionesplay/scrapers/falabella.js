@@ -94,7 +94,10 @@ export async function searchFalabella(query) {
     }
 
     const results = products.map((product) => {
-      const bestPrice = parsePrice(product.prices);
+      const prices = Array.isArray(product.prices) ? product.prices : [];
+      const bestPrice = parsePrice(prices);
+      const normalPrice = parsePrice(prices.filter(p => /normal|regular/i.test(p.label || p.type)))?.value;
+      const cardPrice = parsePrice(prices.filter(p => /cmr|tarjeta/i.test(p.label || p.type)))?.value;
 
       return {
         name: product.displayName || "Sin nombre",
@@ -105,6 +108,8 @@ export async function searchFalabella(query) {
         image: product.mediaUrls?.[0] || null,
         price: bestPrice?.value || null,
         priceType: bestPrice?.type || null,
+        normalPrice, cardPrice,
+        paymentMethod: cardPrice && cardPrice === bestPrice?.value ? "Tarjeta CMR" : undefined,
         currency: "CLP",
       };
     });

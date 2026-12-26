@@ -531,6 +531,7 @@ test("parseSniperSuggestJson filtra agotados y normaliza precios y URLs", () => 
     url: "https://sniper.cl/products/spider-man-2-ps5",
     image: "https://sniper.cl/cdn/sm2.jpg",
     price: 64990,
+    availability: "stock",
     currency: "CLP",
   });
 });
@@ -569,6 +570,7 @@ test("parseShopifySuggestJson normaliza tiendas Shopify y deja en null precios 0
     url: "https://www.8-bits.cl/products/silent-hill-townfall-ps5",
     image: "https://cdn.shopify.com/sh.jpg",
     price: 59990,
+    availability: "stock",
     currency: "CLP",
   });
   assert.equal(parsed[1].price, null);

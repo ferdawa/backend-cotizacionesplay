@@ -13,7 +13,8 @@ export function parseABC(root) {
     if (!name || !anchor.getAttribute("href") || !price || !/PS[45]|PlayStation\s*[45]/i.test(name) || /agotado|sin stock/i.test(card.text)) return [];
     try {
       const url = productUrl("abc", new URL(anchor.getAttribute("href"), "https://www.abc.cl").href);
-      return [{ name, price, url, currency: "CLP", seller: "ABC" }];
+      const normalPrice = Number(card.querySelector(".js-normal-price .price-value")?.text.replace(/[^\d]/g, ""));
+      return [{ name, price, normalPrice, url, currency: "CLP", seller: "ABC" }];
     } catch { return []; }
   });
 }
@@ -31,7 +32,7 @@ export function parseLider(root) {
         !/PS\s*[45]|PlayStation\s*[45]/i.test(name)) return [];
     try {
       const url = productUrl("lider", new URL(canonicalUrl, "https://www.lider.cl").href);
-      return [{ name, price, url, currency: "CLP", seller: sellerName || "Lider" }];
+      return [{ name, price, url, currency: "CLP", availability: "stock", seller: sellerName || "Lider" }];
     } catch { return []; }
   });
 }

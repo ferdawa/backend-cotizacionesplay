@@ -56,6 +56,10 @@ for (const db of [createMemoryStorage(), createSqliteStorage({ filePath: ":memor
     const physical = await db.getPriceHistory(15);
     assert.equal(physical.summary.currentBestPrice, 30000);
     const digital = await db.getPriceHistory(15, { format: "digital", store: "tienda", days: 30 });
+    const daily = await db.getDailyPrices(15, 0);
+    assert.equal(daily.find(row => row.format === "digital").bestPrice, 20000);
+    assert.equal(daily.find(row => row.format === "physical").bestPrice, 30000);
+    assert.deepEqual(await db.getDailyPrices(15, Date.now() + 5000), []);
     assert.equal(digital.history.length, 2);
     assert.equal(digital.summary.currentBestPrice, 20000);
     assert.equal(digital.history[0].format, "digital");

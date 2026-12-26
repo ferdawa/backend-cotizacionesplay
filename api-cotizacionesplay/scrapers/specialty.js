@@ -82,6 +82,8 @@ export async function searchFixGames(query) {
     && item.categories?.some(category => /^juegos-ps[45]$/.test(category.slug)))
     .map(item => ({
       name: plain(item.name), seller: "Fix Games", url: item.permalink,
+      availability: "stock",
+      normalPrice: Number(item.prices.regular_price) / 10 ** item.prices.currency_minor_unit,
       price: Number(item.prices.price) / 10 ** item.prices.currency_minor_unit,
       currency: "CLP", image: item.images?.[0]?.src,
     })).filter(item => Number.isSafeInteger(item.price) && item.price > 0);
