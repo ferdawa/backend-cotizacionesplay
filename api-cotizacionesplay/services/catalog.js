@@ -1,3 +1,4 @@
+import { platforms, excluded } from "./discovery.js";
 function clean(value, limit) {
   if (typeof value !== "string" || value.length > limit || /[\x00-\x1f]/.test(value)) throw Error("Texto inválido o demasiado largo.");
   return value.trim().replace(/\s+/g, " ");
@@ -7,7 +8,7 @@ function normalizeGame(body, id) {
   const title = clean(body?.title ?? body?.name, 150);
   const edition = clean(body.edition ?? "", 70);
   const platform = body.platform;
-  if (!/[\p{L}\d]/u.test(title) || !["PS4", "PS5"].includes(platform)) throw Error("Revisa el título y la plataforma.");
+  if (!/[\p{L}\d]/u.test(title) || !platforms.includes(platform) || excluded.test(title+" "+(body.edition||""))) throw Error("Revisa el título y la plataforma.");
   const image = clean(body.image ?? "", 1500);
   if (image && !image.startsWith("/static/")) {
     let url;
@@ -27,7 +28,8 @@ function normalizeGame(body, id) {
   }
   const genre = clean(body.genre ?? "", 70);
   const developer = clean(body.developer ?? "", 100);
-  return { id, name, title, edition, image, platform, genre, developer, aliases, releaseDate, preorder: body.preorder === true };
+  const extra=Object.fromEntries(["players","publisher","languages","rating"].map(k=>[k,clean(body[k]??"",100)]));
+  return { ...extra,id, name, title, edition, image, platform, genre, developer, aliases, releaseDate, preorder: body.preorder === true };
 }
 
 // Use the same slug as the public game route.

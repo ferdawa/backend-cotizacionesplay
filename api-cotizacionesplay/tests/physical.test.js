@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {physical,cleanPrices,candidate} from "../services/discovery.js";
+import {isRelevantResult} from "../scrapers/queries.js";
+import {createPriceUpdater} from "../services/priceUpdater.js";
+import {productUrl} from "../scrapers/direct.js";
+
+test("excluye cuentas, claves y descargas también en snapshots anteriores",()=>{
+  for(const name of ["Juego digital","Cuenta primaria","GAME KEY CARD","Código de descarga"])
+    assert.equal(physical({name}),false);
+  const prices=cleanPrices([{store:"psstore",results:[{price:4}]},{store:"sniper",results:[{format:"digital"},{price:20}]}]);
+  assert.ok(!physical({name:"Juego",url:"https://example.org/juego-codigo-digital"}));
+  assert.deepEqual(prices,[{store:"sniper",bestPrice:20,results:[{price:20}]}]);
+});
+test("distingue generaciones y valida tiendas físicas",()=>{
+  const game={name:"Mario",platform:"Nintendo Switch"};
+  assert.ok(!isRelevantResult("Mario Nintendo Switch 2",game));
+  assert.ok(isRelevantResult("Mario Nintendo Switch",game));
+  assert.ok(!isRelevantResult("Mario PS5",{...game,platform:"Xbox Series X"}));
+  assert.ok(productUrl("ripley","https://simple.ripley.cl/juego-ps5-sony-lies-of-p-fisico-sniper-mpm10000700040"));
+  assert.ok(productUrl("hites","https://www.hites.com/juego-123.html"));
+  assert.throws(()=>productUrl("hites","https://www.hites.com.example.org/juego-123.html"));
+});
+test("importa preventas disponibles y rechaza códigos en la descripción",()=>{
+  const p={title:"Preventa Juego PS5 Ejemplo",handle:"ejemplo",images:[{src:"https://cdn.shopify.com/test"}],variants:[{available:true,price:"29990"}]};
+  assert.equal(candidate(p,"bestmart",1).preorder,true);
+  assert.equal(candidate({...p,body_html:"Código de descarga"},"bestmart",1),undefined);
+});
+test("limita a seis juegos y rota las consultas incluso si no hay resultados",async()=>{
+  const catalog=Array.from({length:10},(_,id)=>({id,name:"Juego "+id,platform:"PS5"}));
+  const storage={getAllGameStates:async()=>new Map(),getGameState:async()=>({})};
+  const updater=createPriceUpdater({catalog,storage,stores:[],betweenGamesDelayMs:0});
+  const run=()=>updater.updateCatalog({onlyStale:true});
+  assert.equal((await run()).results.filter(x=>!x.skipped).length,6);
+  assert.equal((await run()).results.filter(x=>!x.skipped).length,4);
+});
+test("el descubrimiento incorpora preventas reales del feed una sola vez y excluye descargas",async t=>{
+  const {discover}=await import("../services/discovery.js");
+  const product={id:1234,title:"Preventa Juego PS5 Prueba",handle:"prueba",images:[{src:"https://cdn.shopify.com/prueba"}],
+    variants:[{available:true,price:"35990"}],product_type:"Videojuegos",published_at:new Date().toISOString(),
+    body_html:"<tr><td>Género</td><td>Aventura</td></tr>"};
+  t.mock.method(globalThis,"fetch",async()=>Response.json({products:[product,{...product,id:1235,title:"Juego PS5 Código digital",handle:"otro"}]}));
+  const games=[],ids=new Set(),storage={saveCatalogEntry:async()=>{},saveGamePrices:async()=>{}};
+  await discover(games,ids,storage);
+  await discover(games,ids,storage);
+  assert.equal(games.length,1);
+  assert.equal(games[0].genre,"Aventura");
+  assert.equal(games[0].preorder,true);
+});

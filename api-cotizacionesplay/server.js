@@ -1,3 +1,5 @@
+import physicalGames from "./db/physical.json" with { type: "json" };
+import {cleanPrices,physical,discover,excluded} from "./services/discovery.js";
 import { searchMathogames, searchYoshiGame, searchFixGames } from "./scrapers/specialty.js";
 import { installLinks } from "./services/productLinks.js";
 import { searchMercadoLibre } from "./scrapers/direct.js";
@@ -65,7 +67,7 @@ function parseNumberEnv(value, fallback) {
 }
 
 function serializeGameWithState(game, state, cooldownMs, now = Date.now()) {
-  const cachedPrices = state?.prices || [];
+  const cachedPrices = cleanPrices(state?.prices || []);
   const lastUpdate = state?.lastUpdate ?? null;
   const nextUpdateAvailable =
     lastUpdate && lastUpdate + cooldownMs > now
@@ -74,6 +76,7 @@ function serializeGameWithState(game, state, cooldownMs, now = Date.now()) {
 
   return {
     ...game,
+    initial:undefined,
     prices: cachedPrices,
     ...(state?.priceTrend && { priceTrend: state.priceTrend }),
     lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
@@ -94,7 +97,7 @@ function findGameByParam(catalog, rawId) {
  * Construye la aplicación Express con dependencias inyectables para facilitar pruebas.
  */
 export function createApp({
-  catalog: seed = games,
+  catalog: seed = [...games,...physicalGames],
   prices,
   updates,
   storage,
@@ -122,15 +125,26 @@ export function createApp({
     for (const game of await resolvedStorage.catalogChanges?.() || []) {
       ids.add(game.id);
       if (game.deleted) merged.delete(game.id);
-      else merged.set(game.id, { ...merged.get(game.id), ...game });
+      else merged.set(game.id, { ...merged.get(game.id), ...game,initial:undefined });
     }
-    catalog.splice(0, catalog.length, ...merged.values());
+    const active=[...merged.values()].filter(g=>!excluded.test(g.name));
+    catalog.splice(0,catalog.length,...active);
+    const seeded=catalog.filter(g=>g.initial);
+    const existing=seeded.length ? await resolvedStorage.getAllGameStates() : null;
+    for(const game of seeded){
+      if(!game.initial) continue;
+      const initial=game.initial;
+      const state=existing.get(game.id)||{};
+      if(!state.lastUpdate && !state.prices?.length && game.firstSeen && physical(initial.results[0]))
+        await resolvedStorage.saveGamePrices(game.id,[initial],game.firstSeen);
+    }
   });
   app.locals.ready = readyPromise;
 
   const updater = createPriceUpdater({
     catalog,
     storage: resolvedStorage,
+    discover:stores===DEFAULT_STORES && seed.some(g=>g.initial) ? ()=>discover(catalog,ids,resolvedStorage) : null,
     stores,
     storeConcurrency,
     cooldownMs,
@@ -257,15 +271,16 @@ export function createApp({
         });
       }
 
+      updater.visit(gameId);
       if (req.query.series === "daily") {
         const days = Number(req.query.days);
         const since = [7, 30, 90, 365].includes(days) ? Date.now() - days * 86400000 : 0;
         const history = await resolvedStorage.getDailyPrices(gameId, since);
-        return res.json({ success: true, data: { gameId, history } });
+        return res.json({ success: true, data: { gameId, history:history.filter(row=>row.format!=="digital") } });
       }
       const { history, summary } = await resolvedStorage.getPriceHistory(
         gameId,
-        req.query
+        {...req.query,format:"physical"}
       );
 
       res.json({
@@ -335,7 +350,7 @@ export function createApp({
   app.post("/api/update-all", async (req, res) => {
     try {
       await readyPromise;
-      const onlyStale = req.query.onlyStale === "true";
+      const onlyStale = catalog.length>6 || req.query.onlyStale === "true";
       const outcome = await updater.updateCatalog({
         onlyStale,
         staleAfterMs: priceTtlMs,
@@ -410,7 +425,7 @@ if (isEntrypoint) {
 
   const app = createApp({
     storage,
-    storeConcurrency: Number(process.env.STORE_CONCURRENCY) === 2 ? 2 : 1,
+    storeConcurrency: 1,
     autoUpdateOnStartup,
     autoUpdateIntervalMs: autoUpdateIntervalMinutes * 60 * 1000,
     priceTtlMs: priceTtlMinutes * 60 * 1000,

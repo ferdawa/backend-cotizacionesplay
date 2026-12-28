@@ -20,14 +20,8 @@ test("PS Store usa la edición y plataforma correctas y conserva el importe orig
   assert.equal(digitalOffer(product, url, game, { rate: 1000 }).price, 19990);
 });
 
-test("el actualizador conserva formato y conversión, sin abrir un navegador", async t => {
-  t.mock.method(global, "fetch", async url => url.includes("frankfurter")
-    ? Response.json({ date: new Date().toISOString().slice(0, 10), base: "USD", quote: "CLP", rate: 1000 })
-    : new Response('<script type="application/ld+json">' + JSON.stringify({ ...product, "@type": "Product" }) + '</script>'));
-  const [ps] = await searchAllStores(game, [retailStores[0]]);
-  assert.equal(ps.bestPrice, 19990);
-  assert.equal(ps.results[0].originalUSD, 19.99);
-  assert.equal(ps.results[0].format, "digital");
+test("el catálogo activo excluye la tienda digital",()=>{
+  assert.equal(retailStores.some(s=>s.name==="psstore"),false);
 });
 
 test("ABC prioriza precio web y Lider descarta agotados y enlaces externos", () => {

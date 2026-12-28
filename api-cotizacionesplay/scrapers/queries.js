@@ -1,3 +1,4 @@
+import { excluded } from "../services/discovery.js";
 const ARABIC_TO_ROMAN = {
   "2": "II",
   "3": "III",
@@ -155,6 +156,10 @@ function hasIncompatiblePlatform(itemName, targetPlatform) {
   if (!targetPlatform) return false;
   const platform = targetPlatform.toUpperCase();
 
+  if (platform==="NINTENDO SWITCH" && (!/\bswitch\b/i.test(itemName)||/\bswitch\s*2\b/i.test(itemName))) return true;
+  if (platform==="NINTENDO SWITCH 2" && !/\bswitch\s*2\b/i.test(itemName)) return true;
+  if (platform==="XBOX SERIES X" && !/\b(xbox\s+series\s+x|xbsx)\b/i.test(itemName)) return true;
+  if (platform==="XBOX ONE" && !/\bxbox one\b/i.test(itemName)) return true;
   const foreign = FOREIGN_PLATFORM_PATTERNS[platform] || [];
   if (foreign.some((pattern) => pattern.test(itemName))) {
     return true;
@@ -241,7 +246,7 @@ export function buildSearchCandidates(game) {
  * descartando relleno del buscador (consolas, figuras, otras plataformas u otros títulos).
  */
 export function isRelevantResult(itemName, game, query) {
-  if (!itemName) return false;
+  if (!itemName || excluded.test(itemName)) return false;
 
   const targetQuery = query || game?.name || "";
   if (NON_GAME_PATTERN.test(itemName) && !NON_GAME_PATTERN.test(targetQuery)) {

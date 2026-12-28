@@ -4,7 +4,7 @@ import { parse } from "node-html-parser";
 import { isRelevantResult } from "./queries.js";
 
 const domains = new Map(Object.entries({
-  abc: "abc.cl", lider: "lider.cl", spdigital: "spdigital.cl", pcfactory: "pcfactory.cl",
+  hites: "hites.com", abc: "abc.cl", lider: "lider.cl", spdigital: "spdigital.cl", pcfactory: "pcfactory.cl",
   mathogames: "mathogames.cl", yoshigame: "yoshigame.cl", fixgames: "fixgames.cl",
   falabella: "falabella.com", paris: "paris.cl", sniper: "sniper.cl",
   "8bits": "8-bits.cl", bestmart: "bestmart.cl", todojuegos: "todojuegos.cl",
@@ -16,6 +16,7 @@ export function productUrl(store, input) {
   const domain = domains.get(store);
   const valid = store === "psstore"
     ? u.hostname === "store.playstation.com" && /^\/es-cl\/product\/[A-Z0-9_-]+\/?$/.test(u.pathname)
+    : store === "ripley" ? u.hostname === "simple.ripley.cl" && /^\/[a-z0-9-]+-\w*\d\w*\/?$/i.test(u.pathname)
     : domain
     ? [domain, "www." + domain].includes(u.hostname) && u.pathname.length > 1 &&
       !/^(?:\/search|\/buscar|\/busqueda|\/login|\/admin)(?:\/|$)/i.test(u.pathname)

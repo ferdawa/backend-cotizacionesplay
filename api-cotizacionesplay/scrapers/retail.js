@@ -1,5 +1,5 @@
-import { documentAt, productUrl, readProduct } from "./direct.js";
-import { officialPage } from "./playstation.js";
+import { documentAt, productUrl } from "./direct.js";
+
 import { isRelevantResult } from "./queries.js";
 
 export function parseABC(root) {
@@ -10,7 +10,7 @@ export function parseABC(root) {
     const name = anchor?.text.trim();
     const amount = card.querySelector(".js-internet-price .price-value") || card.querySelector(".js-normal-price .price-value");
     const price = Number(amount?.text.replace(/[^\d]/g, ""));
-    if (!name || !anchor.getAttribute("href") || !price || !/PS[45]|PlayStation\s*[45]/i.test(name) || /agotado|sin stock/i.test(card.text)) return [];
+    if (!name || !anchor.getAttribute("href") || !price || !/PS[45]|PlayStation\s*[45]|Switch|Xbox/i.test(name) || /agotado|sin stock/i.test(card.text)) return [];
     try {
       const url = productUrl("abc", new URL(anchor.getAttribute("href"), "https://www.abc.cl").href);
       const normalPrice = Number(card.querySelector(".js-normal-price .price-value")?.text.replace(/[^\d]/g, ""));
@@ -29,7 +29,7 @@ export function parseLider(root) {
     const price = item.priceInfo?.currentPrice?.price ?? item.price;
     if (!name || !canonicalUrl || !Number.isSafeInteger(price) || price <= 0 ||
         (item.availabilityStatusV2?.value || item.availabilityStatus) !== "IN_STOCK" ||
-        !/PS\s*[45]|PlayStation\s*[45]/i.test(name)) return [];
+        !/PS\s*[45]|PlayStation\s*[45]|Switch|Xbox/i.test(name)) return [];
     try {
       const url = productUrl("lider", new URL(canonicalUrl, "https://www.lider.cl").href);
       return [{ name, price, url, currency: "CLP", availability: "stock", seller: sellerName || "Lider" }];
@@ -54,15 +54,10 @@ function catalogSearch(store, address, parseItems) {
 }
 
 export const retailStores = [
-  { name: "psstore", once: true, async search(_, game) {
-    const url = officialPage(game);
-    return { store: "psstore", direct: true, success: true,
-      results: url ? [await readProduct("psstore", url, game)] : [] };
-  }},
   { name: "abc", once: true, search: catalogSearch("abc",
     () => "https://www.abc.cl/tecnologia/mundo-gamer/juegos/", parseABC) },
   { name: "lider", once: true, search: catalogSearch("lider",
     platform => "https://www.lider.cl/search?q=juego%20" + encodeURIComponent(platform), parseLider) },
-  ...["pcfactory", "spdigital"].map(name => ({ name, manualOnly: true, once: true,
+  ...["pcfactory", "spdigital", "ripley", "hites"].map(name => ({ name, manualOnly: true, once: true,
     async search() { return { store: name, success: true, results: [] }; } })),
 ];

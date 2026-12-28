@@ -1,6 +1,6 @@
 # Cotizaciones Play · API
 
-API REST en Node.js y Express para comparar precios de videojuegos de PS4 y PS5 en Chile. Consulta tiendas por nombre, plataforma y edición, y guarda los precios en SQLite o PostgreSQL para que el frontend pueda mostrar ofertas e historial.
+API REST en Node.js y Express para comparar precios de videojuegos físicos de PlayStation, Nintendo Switch y Xbox en Chile. Consulta tiendas por nombre, plataforma y edición, y guarda los precios en SQLite o PostgreSQL para que el frontend pueda mostrar ofertas e historial.
 
 [Estado de la API](https://backend-cotizacionesplay-fklg.onrender.com/api/status) · [Repositorio del frontend](https://github.com/ferdawa/frontend-cotizacionesplay)
 
@@ -158,7 +158,7 @@ Detalle de un juego por ID entero. Retorna `404` si el ID no existe o no es ente
 
 ### `GET /api/games/:id/history`
 
-Con `series=daily` devuelve en `data.history` los mínimos por día de Santiago, tienda y formato. Cada fila incluye `day`, `store`, `format`, `bestPrice` y `bestNewPrice`. Usa `days=7`, `30`, `90` o `365`, u omite el parámetro para consultar todo el historial. La serie incluye ambos formatos.
+Con `series=daily` devuelve en `data.history` los mínimos por día de Santiago, tienda y formato. Cada fila incluye `day`, `store`, `format`, `bestPrice` y `bestNewPrice`. Usa `days=7`, `30`, `90` o `365`, u omite el parámetro para consultar todo el historial. La serie pública solo incluye copias físicas.
 
 Sin `series=daily` se conserva la consulta de registros individuales.
 
@@ -211,7 +211,7 @@ Los trabajos requieren un repositorio público, usan Linux estándar y tienen un
 
 En Render, configura `ADMIN_TOKEN` como secreto del servicio backend. Genera un valor aleatorio de 32 bytes o más con un gestor de contraseñas. No lo guardes en el archivo .env del repositorio, GitHub ni el frontend. Sin una clave de al menos 32 caracteres el panel devuelve 503. Usa HTTPS en producción.
 
-Abre `/admin`, selecciona un juego y pega la ficha completa de una de las 16 tiendas. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros de seguimiento y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
+Abre `/admin`, selecciona un juego y pega la ficha completa de una de las 17 tiendas. Se guarda una ficha por tienda y juego. Las URLs son públicas. Se eliminan parámetros de seguimiento y fragmentos. No se admiten acortadores ni se siguen redirecciones. La tabla product_links se crea al iniciar el backend.
 
 - **Probar ficha** intenta obtener un precio CLP sin modificar el catálogo. Solo registra el diagnóstico si la URL coincide con la guardada.
 - **Guardar** reemplaza la ficha para la próxima actualización. Cambiar la URL reinicia el diagnóstico y el último precio de referencia de ese enlace.
@@ -222,7 +222,7 @@ La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones P
 
 ### Catálogo y operaciones por tienda
 
-- POST /api/admin/games crea un juego. PUT y DELETE /api/admin/games/:id lo editan o retiran del catálogo. Se aceptan title, platform (PS4 o PS5), edition, image (HTTPS o /static/) y aliases (hasta ocho). El título público incluye la edición.
+- POST /api/admin/games crea un juego. PUT y DELETE /api/admin/games/:id lo editan o retiran del catálogo. Se aceptan title, platform (PS4, PS5, Nintendo Switch, Nintendo Switch 2, Xbox One o Xbox Series X), edition, image (HTTPS o /static/) y aliases (hasta ocho). El título público incluye la edición.
 - La tabla catalog_changes conserva las modificaciones al catálogo inicial entre reinicios. Al retirar un juego se reserva su ID y se conserva el historial. Esta configuración presupone una instancia de la API.
 - POST /api/admin/games/:id/stores/:store/update procesa una tienda en la cola compartida. Reemplaza solo sus ofertas y agrega solo sus precios al historial. No cambia la fecha de actualización global.
 - GET /api/admin/health muestra el último resultado de cada tienda desde el arranque, la cola y la memoria residente del proceso Node. Todas estas rutas requieren ADMIN_TOKEN.
@@ -231,10 +231,12 @@ La API usa GET /api/games/:id/links para las fichas públicas. Las operaciones P
 
 El panel acepta releaseDate en formato AAAA-MM-DD o vacío y preorder como booleano. Una preventa puede quedar sin fecha. El frontend usa la fecha de Chile para retirar los estrenos pasados del listado de próximos lanzamientos. Los juegos existentes no requieren migración.
 
-## Comparación por formato
+## Catálogo físico y carga en Render
 
-- PlayStation Store Chile usa las fichas oficiales de 22 combinaciones de título y plataforma del catálogo inicial. Para juegos nuevos o títulos renombrados, agrega la URL HTTPS de la ficha chilena en el panel. Ghost of Yotei base y la edición completa se mantienen separados.
-- La conversión de USD a CLP usa [Frankfurter](https://frankfurter.dev/) con una caché de una hora. Si la cotización falta o tiene siete días de antigüedad, se conserva el precio original en USD sin incluirlo en el ranking ni el historial CLP.
-- ABC consulta la categoría pública de juegos. Lider consulta una página de resultados por plataforma y exige stock explícito. Se reutilizan resultados durante una hora. La cobertura depende de las fichas que devuelve cada página.
-- PC Factory y SP Digital requieren enlaces manuales. La lectura solo funciona si la ficha permite acceso y contiene un precio CLP compatible. Sin enlace no se ejecuta ninguna solicitud a esas tiendas.
-- GET /api/games/:id/history acepta format=physical (predeterminado) o format=digital. En el arranque se agrega la columna format a price_history si falta. Los registros anteriores se tratan como físicos. Los indicadores generales de mínimos y rebajas siguen usando copias físicas nuevas.
+La base inicial contiene 23 juegos existentes y 77 registros importados de Bestmart, Sniper y 8Bits. Los precios iniciales conservan su hora de consulta. Las correcciones y bajas administrativas tienen prioridad. Las filas digitales antiguas permanecen almacenadas y se filtran en las respuestas públicas.
+
+El planificador consulta la colección de videojuegos de Bestmart al arrancar y después de 24 horas si el proceso sigue activo. Lee como máximo 150 productos y 3,5 MB. Admite hasta tres altas por consulta y 150 juegos en total. Busca publicaciones de los últimos siete días o preventas explícitas, con stock y precio válido, y aprovecha los datos técnicos declarados. No ejecuta un proceso externo para despertar Render.
+
+Cada lote procesa hasta seis juegos, uno a la vez, con prioridad por antigüedad y visitas al historial. La vigencia va de una a tres veces el TTL. La cola y el umbral de 350 MiB de RSS de Node limitan nuevas consultas. El umbral no incluye procesos externos de Chromium ni garantiza un máximo de memoria. Los lotes parciales informan deferredGames.
+
+Ripley, Hites, PC Factory y SP Digital usan enlaces manuales. Se requiere una página accesible con precio en CLP y metadatos compatibles. La clasificación se basa en las señales del comercio y no garantiza el contenido de una caja.

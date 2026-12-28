@@ -1,3 +1,4 @@
+import { digitalLink } from "./discovery.js";
 import { installCatalog } from "./catalog.js";
 import { timingSafeEqual } from "node:crypto";
 import { productUrl, readProduct } from "../scrapers/direct.js";
@@ -21,7 +22,7 @@ export async function withProductLinks(game, stores, storage) {
   if (!links?.length) return stores;
   return stores.map(store => {
     const row = links.find(link => link.store === store.name);
-    if (!row) return store;
+    if (!row || digitalLink(row.url)) return store;
     let tried = false;
     return { ...store, hasLink: true, async search(query, target) {
       if (!tried) {
@@ -49,7 +50,7 @@ export function installLinks(app, storage, catalog, token, options) {
   app.get("/api/games/:id/links", async (req, res) => {
     const game = catalog.find(g => g.id === Number(req.params.id));
     if (!game) return res.sendStatus(404);
-    res.set("Cache-Control", "no-store").json(await storage.getLinks(game.id));
+    res.set("Cache-Control", "no-store").json((await storage.getLinks(game.id)).filter(r=>r.store!=="psstore" && !digitalLink(r.url)));
   });
   installCatalog(app, authorize, catalog, storage, options);
   app.get("/api/admin/session", authorize, (req, res) => res.sendStatus(204));
@@ -58,7 +59,8 @@ export function installLinks(app, storage, catalog, token, options) {
     req.game = catalog.find(g => g.id === Number(req.params.id));
     if (!req.game || !options.stores.some(s => s.name === req.params.store)) return res.sendStatus(404);
     if (req.method !== "DELETE") {
-      try { req.link = productUrl(req.params.store, req.body?.url); }
+      try { req.link = productUrl(req.params.store, req.body?.url);
+        if(digitalLink(req.link)) return res.status(400).json({error:"Solo se admiten juegos físicos."}); }
       catch { return res.status(400).json({ error: "Usa la URL HTTPS completa de una ficha de esta tienda." }); }
     }
     next();

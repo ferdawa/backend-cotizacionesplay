@@ -90,9 +90,10 @@ test("GET /api/games y GET /api/games/:id devuelven catálogo y 404 para IDs inv
     assert.equal(listRes.status, 200);
     const listBody = await listRes.json();
     assert.equal(listBody.success, true);
-    assert.ok(listBody.count >= 1);
+    assert.equal(listBody.count,100);
+    assert.equal(new Set(listBody.data.map(g=>g.name+g.platform)).size,100);
     assert.deepEqual(
-      listBody.data.slice(-10).map((game) => `${game.name} (${game.platform})`),
+      listBody.data.slice(13,23).map((game) => `${game.name} (${game.platform})`),
       [
         "Assassin's Creed Black Flag Resynced (PS5)",
         "Minecraft (PS5)",
