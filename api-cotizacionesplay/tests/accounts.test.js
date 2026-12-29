@@ -1,8 +1,17 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createSqliteStorage} from "../db/storage.js";
+import {googleClientId} from "../services/accounts.js";
 import {createApp} from "../server.js";
 import {bestEligible,brevo,consume,site} from "../services/mail.js";
+
+test("el ID OAuth se normaliza una vez para la web y para validar la audiencia",()=>{
+  const full="123456-example.apps.googleusercontent.com";
+  assert.equal(googleClientId(" 123456-example "),full);
+  assert.equal(googleClientId(full),full);
+  assert.equal(googleClientId("not-a-client-secret"),null);
+  assert.equal(googleClientId(""),null);
+});
 
 const email="test@example.org",password="long unique passphrase";
 async function fixture(t){

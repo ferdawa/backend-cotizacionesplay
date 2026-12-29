@@ -53,3 +53,21 @@ test("discovery guarda sugerencias físicas sin publicarlas y respeta el interva
   assert.equal(items[0].game.genre,"Aventura");
   assert.equal((await storage.catalogChanges()).length,0);
 });
+
+test("Lider distingue bloqueo explícito, cambio de formato y error temporal",async t=>{
+  const {retailStores}=await import("../scrapers/retail.js");
+  const store=retailStores.find(s=>s.name==="lider");
+  const replies=[
+    new Response("",{status:302,headers:{Location:"/blocked?return=search"}}),
+    new Response("<html>Sin datos</html>"),
+    new Response("",{status:503}),
+    new Response('<script id="__NEXT_DATA__">{"props":{"pageProps":{"initialData":{"searchResult":{"itemStacks":[]}}}}}</script>')
+  ];
+  t.mock.method(globalThis,"fetch",async()=>replies.shift());
+  const run=platform=>store.search("Demo",{name:"Demo",platform});
+  await assert.rejects(run("A"),/Verificación requerida/);
+  await assert.rejects(run("A"),/Verificación requerida/);
+  await assert.rejects(run("B"),/Formato inesperado/);
+  await assert.rejects(run("C"),/503/);
+  assert.equal((await run("C")).results.length,0);
+});

@@ -43,6 +43,10 @@ export async function documentAt(url, raw = false) {
   const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
   if (!response.ok || response.headers.get("cf-mitigated") === "challenge") {
     await response.body?.cancel();
+    const location=response.headers.get("location")||"";
+    if(response.headers.get("cf-mitigated")==="challenge" ||
+       (response.status>=300 && response.status<400 && /\/(blocked|captcha|challenge|verify|denied)(?:[/?#]|$)/i.test(location)))
+      throw Error("Verificación requerida (HTTP "+response.status+")");
     throw Error("HTTP " + response.status);
   }
   const chunks = [];

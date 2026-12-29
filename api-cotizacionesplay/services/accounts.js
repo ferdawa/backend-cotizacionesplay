@@ -29,12 +29,18 @@ async function passwordHash(password,salt=token()){
   }finally{hashing=false;}
 }
 
+export function googleClientId(value=process.env.GOOGLE_CLIENT_ID){
+  const id=value?.trim()||"";
+  if(/^\d+-[\w-]+$/.test(id))return id+".apps.googleusercontent.com";
+  return /^[\w-]+\.apps\.googleusercontent\.com$/.test(id)?id:null;
+}
+
 const google=new OAuth2Client();
 async function verifyGoogle(idToken,audience){
   return (await google.verifyIdToken({idToken,audience})).getPayload();
 }
 
-export function installAccounts(app,{storage,catalog,send,alerts,clientId=process.env.GOOGLE_CLIENT_ID,
+export function installAccounts(app,{storage,catalog,send,alerts,clientId=googleClientId(),
   verify=verifyGoogle,origin=site}){
   const query=storage.accountQuery;
   const one=async(sql,...args)=>(await query(sql,args))[0];

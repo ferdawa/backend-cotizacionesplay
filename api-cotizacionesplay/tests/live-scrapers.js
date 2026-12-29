@@ -1,4 +1,5 @@
 import { appendFileSync } from "node:fs";
+import {blocked,transient} from "../services/feeds.js";
 import { DEFAULT_STORES } from "../server.js";
 
 // Fixed fixtures independent of the current catalog. Never save prices.
@@ -26,11 +27,21 @@ const report = ["| Tienda | Diagnóstico |", "|---|---|"];
 for (const store of DEFAULT_STORES) {
   let status;
   try {
-    status = await check(store);
+    try{
+      status=await check(store);
+    }catch(error){
+      if(blocked(error.message)||!transient(error.message))throw error;
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      status=await check(store);
+    }
   } catch (error) {
-    status = /403|429|cloudflare|restringido/i.test(error.message)
-      ? "Acceso restringido o límite de solicitudes"
-      : "Error de conexión o del scraper";
+    // Avoid printing arbitrary HTML, query strings or control commands from a store.
+    const message=String(error.message);
+    const detail=message.match(/HTTP \d{3}|Formato inesperado en Lider|Documento demasiado grande|Verificación requerida|fetch failed|timeout/i)?.[0]
+      || (error.name==="TimeoutError"?"Tiempo agotado":"Consulta fallida");
+    status = blocked(message)
+      ? "Acceso restringido o límite de solicitudes · "+detail
+      : "Error de conexión o del scraper · "+detail;
   }
   report.push('| ' + store.name + ' | ' + status + ' |');
   if (status === "Solo enlaces manuales") continue;

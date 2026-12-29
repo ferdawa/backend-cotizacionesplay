@@ -21,7 +21,11 @@ export function parseABC(root) {
 
 export function parseLider(root) {
   const data = root.querySelector("#__NEXT_DATA__");
-  if (!data) throw Error("Acceso restringido o catálogo no disponible en Lider");
+  if (!data){
+    if(/captcha|access denied|robot or human|verifica que eres humano|acceso denegado/i.test(root.text))
+      throw Error("Verificación requerida en Lider");
+    throw Error("Formato inesperado en Lider: falta __NEXT_DATA__");
+  }
   const stacks = JSON.parse(data.rawText).props?.pageProps?.initialData?.searchResult?.itemStacks;
   if (!Array.isArray(stacks)) throw Error("Formato inesperado en Lider");
   return stacks.flatMap(stack => stack.items || []).flatMap(item => {
@@ -46,6 +50,9 @@ function catalogSearch(store, address, parseItems) {
     if (!cached || cached.until < Date.now()) {
       cached = { until: Date.now() + 3600000, items: documentAt(url).then(parseItems) };
       cache.set(url, cached);
+      cached.items.catch(error=>{
+        if(/HTTP 5\d\d|timeout|timed out|fetch failed/i.test(error.message) && cache.get(url)===cached) cache.delete(url);
+      });
     }
     const results = (await cached.items).filter(item =>
       [game.name, ...(game.aliases || [])].some(term => isRelevantResult(item.name, game, term)));
