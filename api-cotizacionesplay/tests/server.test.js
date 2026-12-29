@@ -90,8 +90,8 @@ test("GET /api/games y GET /api/games/:id devuelven catálogo y 404 para IDs inv
     assert.equal(listRes.status, 200);
     const listBody = await listRes.json();
     assert.equal(listBody.success, true);
-    assert.equal(listBody.count,100);
-    assert.equal(new Set(listBody.data.map(g=>g.name+g.platform)).size,100);
+    assert.equal(listBody.count,200);
+    assert.equal(new Set(listBody.data.map(g=>g.name+g.platform)).size,200);
     assert.deepEqual(
       listBody.data.slice(13,23).map((game) => `${game.name} (${game.platform})`),
       [
@@ -306,7 +306,7 @@ test("POST /api/games/:id/update aplica fallback secuencial en aliases y corta e
           return {
             store: "tienda-fallback",
             query,
-            results: [{ name: "Alan Wake II", price: 43000, url: "https://fb.cl/aw2" }],
+            results: [{ name: "Alan Wake II Deluxe Edition", price: 43000, url: "https://fb.cl/aw2" }],
             success: true,
           };
         }
@@ -356,6 +356,7 @@ test("filterRelevantResults descarta relleno y ediciones distintas pero conserva
       { name: "Astro Royale 2", price: 10560 },
       { name: "Consola PS5 HW Digital GT7 A", price: 699990 },
       { name: "Alan Wake Remastered PS5", price: 24990 },
+      { name: "Alan Wake II", price: 31000 },
       { name: "Alan Wake II Collector's Edition", price: 120000 },
       { name: "Alan Wake II Deluxe Edition", price: 43000 },
     ],

@@ -18,7 +18,7 @@ async function check(store) {
     );
     return valid ? "OK" : "Revisar nombre, precio o enlace";
   }
-  if (["abc", "lider"].includes(store.name)) return "Sin stock en la muestra";
+  if (["abc", "lider", "hites"].includes(store.name)) return "Sin stock en la muestra";
   return "Sin resultados para ambos juegos. Revisar stock o selectores";
 }
 

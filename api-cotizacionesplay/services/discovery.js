@@ -1,5 +1,5 @@
 export const platforms=["PS5","PS4","Nintendo Switch","Nintendo Switch 2","Xbox Series X","Xbox One"];
-export const excluded=/\b(digital(?:es)?|descargable|cuenta|primaria|secundaria|c[oó]digo|download|voucher|key card|game.key|dlc|gift card|licencia|steam key)\b/i;
+export const excluded=/\b(digital(?:es)?|descargable|cuenta|primaria|secundaria|c[oó]digo|download|voucher|key[- ]?card|game.key|tarjeta.llave|solo descarga|descarga obligatoria|dlc|gift card|licencia|steam key)\b/i;
 export function digitalLink(url){
   if(!url) return false;
   try {return excluded.test(decodeURIComponent(new URL(url).pathname).replace(/[-_]/g," "));}
@@ -25,7 +25,7 @@ export function candidate(p,store,time){
   if(!Number.isInteger(price)||price<5000||price>140000)return;
   const body=(p.body_html||"").replace(/<[^>]*>/g," ");
   if(excluded.test(title+" "+(v.title||"")) || /game.?key.?card|código de descarga|download code|juego digital|solo código/i.test(body) ||
-    /hori|control|pad\b|volante|joy.?con|open box|usado|cargador|estuche|aud[ií]fono|cable|figura|amiibo|consola|headset|accesorio|case\b|pouch|joystick|protector|mando|memoria|adaptador|bundle|soporte|lente|funda/i.test(title))return;
+    /\bhori\b|bolso|maleta|carcasa|cámara para|control|pad\b|volante|joy.?con|cargador|estuche|aud[ií]fono|cable|figura|amiibo|consola|headset|accesorio|case\b|pouch|joystick|protector|mando|memoria|adaptador|bundle|soporte|lente|funda/i.test(title))return;
   const match=title.match(/\b(nintendo switch 2|nintendo switch|xbox series x|xbox one|ps[45]|playstation [45])\b/i);
   if(!match)return;
   const platform=platforms.find(s=>s.toLowerCase()===match[0].toLowerCase().replace("playstation ","ps"));
@@ -36,39 +36,6 @@ export function candidate(p,store,time){
     seller:store,url:"https://"+domains[store]+"/products/"+p.handle,...(!preorder&&{availability:"stock"})};
   return {...specs(p.body_html||""),name,platform,image:p.images[0].src,preorder,source:store,product:p.handle,firstSeen:time,
     initial:{store,success:true,results:[offer],bestPrice:price}};
-}
-
-// Solo altas recientes de la colección de videojuegos. Un fallo no bloquea las cotizaciones.
-export async function discover(catalog,ids,storage){
-  if(!storage.saveCatalogEntry || catalog.length>=150)return;
-  const response=await fetch("https://bestmart.cl/collections/videojuegos-1/products.json?limit=150",
-    {signal:AbortSignal.timeout(10000)});
-  if(!response.ok) return;
-  let bytes=0;
-  const chunks=[];
-  for await(const chunk of response.body){
-    bytes+=chunk.length;
-    if(bytes>3500000) return;
-    chunks.push(chunk);
-  }
-  const now=Date.now();
-  let count=0;
-  for(const p of JSON.parse(Buffer.concat(chunks)).products){
-    const published=Date.parse(p.published_at);
-    if(!(published<=now && (now-published<7*86400000 || /^preventa /i.test(p.title))) || p.product_type!=="Videojuegos" ||
-       !/^(preventa )?juego /i.test(p.title)) continue;
-    const g=candidate(p,"bestmart",now);
-    if(!g || (g.releaseDate && Date.parse(g.releaseDate)<now && now-published>=7*86400000) || g.name.length>120 || !/^[a-zA-Z0-9]/.test(g.name) ||
-      catalog.some(x=>key(x)===key(g) || x.product===g.product))continue;
-    const id=100000000+Number(String(p.id).slice(-8));
-    if(!Number.isSafeInteger(id)||ids.has(id))continue;
-    ids.add(id);
-    const {initial,...record}=g;
-    await storage.saveCatalogEntry({...record,id});
-    catalog.push({...record,id});
-    await storage.saveGamePrices(id,[initial],now);
-    if(++count>=3 || catalog.length>=150)break;
-  }
 }
 
 export function specs(html=""){

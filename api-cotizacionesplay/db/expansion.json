@@ -1,0 +1,4633 @@
+[
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/8872560907080_9.jpg?v=1743877127",
+    "preorder": false,
+    "source": "8bits",
+    "product": "watch-dogs-legion-ps4",
+    "firstSeen": 1798501957616,
+    "name": "Watch Dogs Legion",
+    "id": 2001,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs Legion PS4",
+            "price": 19990,
+            "verifiedAt": 1798501957616,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/watch-dogs-legion-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      },
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs Legion Ps4 – Sellado ",
+            "url": "https://fixgames.cl/producto/watch-dogs-legion-ps4-sellado/",
+            "price": 20000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 20000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs: Legion - Ps4 - Sniper",
+            "price": 24432,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/watch-dogs-legion-ps4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24432
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs Legion - Ps4",
+            "url": "https://www.hites.com/watch-dogs-legion---ps4-10329000232001.html",
+            "price": 25990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502002345,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 25990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/NIOH_202.jpg?v=1697305303",
+    "preorder": false,
+    "source": "8bits",
+    "product": "nioh-2-ps4",
+    "firstSeen": 1798501959759,
+    "name": "Nioh 2",
+    "id": 2002,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Nioh 2 PS4",
+            "price": 24990,
+            "verifiedAt": 1798501959759,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/nioh-2-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      },
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Nioh 2 Ps4 ",
+            "url": "https://fixgames.cl/producto/nioh-2-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Nioh 2 Ps4 - Físico - Sniper",
+            "price": 17990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/nioh-2-ps4-fisico-sniper-1",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 17990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/borderlands3ps4.jpg?v=1755725488",
+    "preorder": false,
+    "source": "8bits",
+    "product": "borderlands-3-ps4",
+    "firstSeen": 1798501963046,
+    "name": "Borderlands 3",
+    "id": 2003,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Borderlands 3 PS4",
+            "price": 24990,
+            "verifiedAt": 1798501963046,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/borderlands-3-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      },
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Borderlands 3 PS4 ",
+            "url": "https://fixgames.cl/producto/bordelands-3-ps4/",
+            "price": 12000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 12000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Borderlands 3 Juego Fisico - Ps4 - Sniper",
+            "price": 24432,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/borderlands-3-juego-fisico-ps4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24432
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/LostSoulAsidePS5.jpg?v=1763758111",
+    "preorder": false,
+    "source": "8bits",
+    "product": "lost-soul-aside-ps5",
+    "firstSeen": 1798501948031,
+    "name": "Lost Soul Aside",
+    "id": 2004,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Lost Soul Aside PS5",
+            "price": 59990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/lost-soul-aside-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "bestmart",
+        "success": true,
+        "results": [
+          {
+            "name": "Juego PS5 Lost Soul Aside",
+            "price": 29990,
+            "verifiedAt": 1798501926502,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "bestmart",
+            "url": "https://bestmart.cl/products/juego-ps5-lost-soul-aside",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Lost Soul Aside - Playstation 5 - Snipercl",
+            "price": 29990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/lost-soul-aside-playstation-5-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/Capcomfightingcollectionps4.jpg?v=1730769211",
+    "preorder": false,
+    "source": "8bits",
+    "product": "capcom-fighting-collection-ps4",
+    "firstSeen": 1798501954065,
+    "name": "Capcom Fighting Collection",
+    "id": 2005,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Capcom Fighting Collection PS4",
+            "price": 59990,
+            "verifiedAt": 1798501954065,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/capcom-fighting-collection-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Capcom Fighting Collection - PS4",
+            "price": 69990,
+            "verifiedAt": 1798501929904,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/capcom-fighting-collection-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/staroceanps5.jpg?v=1730229298",
+    "preorder": false,
+    "source": "8bits",
+    "product": "star-ocean-the-second-story-r-ps5",
+    "firstSeen": 1798501954065,
+    "name": "Star Ocean The Second Story R",
+    "id": 2006,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Ocean The Second Story R PS5",
+            "price": 59990,
+            "verifiedAt": 1798501954065,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/star-ocean-the-second-story-r-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Ocean: The Second Story R - Ps5 - Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/star-ocean-the-second-story-r-ps5-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/infinitywealth.jpg?v=1721236485",
+    "preorder": false,
+    "source": "8bits",
+    "product": "like-a-dragon-infinite-wealth-ps5",
+    "firstSeen": 1798501955226,
+    "name": "Like A Dragon Infinite Wealth",
+    "id": 2007,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Like A Dragon Infinite Wealth PS5",
+            "price": 49990,
+            "verifiedAt": 1798501955226,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/like-a-dragon-infinite-wealth-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Like A Dragon Infinite Wealth - Ps5 Físico -sniper",
+            "price": 84990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/like-a-dragon-infinite-wealth-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 84990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/VGP0019394-750x750.png?v=1720694975",
+    "preorder": false,
+    "source": "8bits",
+    "product": "sea-of-stars-ps4",
+    "firstSeen": 1798501955226,
+    "name": "Sea of Stars",
+    "id": 2008,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Sea of Stars PS4",
+            "price": 44990,
+            "verifiedAt": 1798501955226,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/sea-of-stars-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 44990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Sea Of Stars Ps4 Playstation 4 Sniper",
+            "price": 59990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/sea-of-stars-ps4-playstation-4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/bombrushps5.jpg?v=1715620424",
+    "preorder": false,
+    "source": "8bits",
+    "product": "bomb-rush-cyberfunk-ps5",
+    "firstSeen": 1798501956395,
+    "name": "Bomb Rush Cyberfunk",
+    "id": 2009,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Bomb Rush Cyberfunk PS5",
+            "price": 34990,
+            "verifiedAt": 1798501956395,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/bomb-rush-cyberfunk-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Bomb Rush Cyberfunk - Playstation 5 Fisico Sniper",
+            "price": 42990,
+            "verifiedAt": 1798501933165,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/bomb-rush-cyberfunk-playstation-5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 42990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Bomb Rush Cyberfunk - Ps5",
+            "url": "https://www.hites.com/bomb-rush-cyberfunk---ps5-10329000070001.html",
+            "price": 37990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798501999679,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 37990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/722674127769-01.webp?v=1714509722",
+    "preorder": false,
+    "source": "8bits",
+    "product": "sand-land-ps4",
+    "firstSeen": 1798501956395,
+    "name": "Sand Land",
+    "id": 2010,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Sand Land PS4",
+            "price": 29990,
+            "verifiedAt": 1798501956395,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/sand-land-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Sand Land - PS4",
+            "price": 49990,
+            "verifiedAt": 1798501928691,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/sand-land-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/persona3reloadps5_bf8eb147-c501-4beb-b2bf-4ce6ac25d39b.jpg?v=1710514281",
+    "preorder": false,
+    "source": "8bits",
+    "product": "persona-3-reload-ps5",
+    "firstSeen": 1798501956395,
+    "name": "Persona 3 Reload",
+    "id": 2011,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Persona 3 Reload PS5",
+            "price": 49990,
+            "verifiedAt": 1798501956395,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/persona-3-reload-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Persona 3 Reload - Ps5 Físico - Sniper",
+            "price": 49990,
+            "verifiedAt": 1798501940788,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/persona-3-reload-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/theevilwithin2ps4.jpg?v=1697305397",
+    "preorder": false,
+    "source": "8bits",
+    "product": "the-evil-within-2-ps4",
+    "firstSeen": 1798501958692,
+    "name": "The Evil Within 2",
+    "id": 2012,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "The Evil Within 2 PS4",
+            "price": 29990,
+            "verifiedAt": 1798501958692,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/the-evil-within-2-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "The Evil Within 2 - Juego Físico Ps4 - Sniper Game",
+            "price": 14990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/the-evil-within-2-juego-fisico-ps4-sniper-game-1",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 14990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/tactics_20ogre_20ps4_20japan.jpg?v=1697305387",
+    "preorder": false,
+    "source": "8bits",
+    "product": "tactics-ogre-reborn-ps4-japan-import",
+    "firstSeen": 1798501958692,
+    "name": "Tactics Ogre: Reborn",
+    "id": 2013,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Tactics Ogre: Reborn PS4 (Japan Import)",
+            "price": 39990,
+            "verifiedAt": 1798501958692,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/tactics-ogre-reborn-ps4-japan-import",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Tactics Ogre Reborn - Ps4 Físico - Sniper",
+            "price": 54445,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/tactics-ogre-reborn-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54445
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/soulcalibur6.jpg?v=1743631049",
+    "preorder": false,
+    "source": "8bits",
+    "product": "soul-calibur-vi-ps4",
+    "firstSeen": 1798501958692,
+    "name": "Soul Calibur VI",
+    "id": 2014,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Soul Calibur VI PS4",
+            "price": 19990,
+            "verifiedAt": 1798501958692,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/soul-calibur-vi-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Soulcalibur Vi - Juego Ps4 Físico - Sniper Game",
+            "price": 29396,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/soulcalibur-vi-juego-ps4-fisico-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29396
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/Scarlet_20Nexus_20PS5.jpg?v=1697305354",
+    "preorder": false,
+    "source": "8bits",
+    "product": "scarlet-nexus-ps5",
+    "firstSeen": 1798501958692,
+    "name": "Scarlet Nexus",
+    "id": 2015,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Scarlet Nexus PS5",
+            "price": 29990,
+            "verifiedAt": 1798501958692,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/scarlet-nexus-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Scarlet Nexus - Ps5 Físico - Sniper",
+            "price": 34711,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/scarlet-nexus-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34711
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/7308652203280.webp?v=1743534674",
+    "preorder": false,
+    "source": "8bits",
+    "product": "persona-5-strikers-ps4",
+    "firstSeen": 1798501959759,
+    "name": "Persona 5 Strikers",
+    "id": 2016,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Persona 5 Strikers PS4",
+            "price": 49990,
+            "verifiedAt": 1798501959759,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/persona-5-strikers-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Persona 5 Strikers - Ps4 Físico - Sniper",
+            "price": 19990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/persona-5-strikers-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/masseffectandromeda.jpg?v=1743528864",
+    "preorder": false,
+    "source": "8bits",
+    "product": "mass-effect-andromeda-ps4",
+    "firstSeen": 1798501960854,
+    "name": "Mass Effect Andromeda",
+    "id": 2017,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Mass Effect Andromeda PS4",
+            "price": 19990,
+            "verifiedAt": 1798501960854,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/mass-effect-andromeda-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Mass Effect Andromeda - Juego Físico Ps4 - Sniper Game",
+            "price": 24432,
+            "verifiedAt": 1798501932072,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/mass-effect-andromeda-juego-fisico-ps4-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24432
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/legocityundercoverps4.jpg?v=1743526941",
+    "preorder": false,
+    "source": "8bits",
+    "product": "lego-city-undercover-ps4",
+    "firstSeen": 1798501960854,
+    "name": "Lego City Undercover",
+    "id": 2018,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Lego City Undercover PS4",
+            "price": 19990,
+            "verifiedAt": 1798501960854,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/lego-city-undercover-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Lego City Undercover - Fisico Ps4 - Sniper",
+            "price": 29414,
+            "verifiedAt": 1798501932072,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/lego-city-undercover-fisico-ps4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29414
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/finalfantasyxvips5_85b797c6-6e40-47d4-8a73-a59c1e476643.jpg?v=1755541858",
+    "preorder": false,
+    "source": "8bits",
+    "product": "final-fantasy-xvi-ps5",
+    "firstSeen": 1798501960854,
+    "name": "Final Fantasy XVI",
+    "id": 2019,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Final Fantasy XVI PS5",
+            "price": 49990,
+            "verifiedAt": 1798501960854,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/final-fantasy-xvi-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Final Fantasy Xvi - Ps5 Físico - Sniper",
+            "price": 49990,
+            "verifiedAt": 1798501940788,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/final-fantasy-xvi-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/458857-800-800.webp?v=1743457290",
+    "preorder": false,
+    "source": "8bits",
+    "product": "far-cry-6-ps4",
+    "firstSeen": 1798501961946,
+    "name": "Far Cry 6",
+    "id": 2020,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Far Cry 6 PS4",
+            "price": 29990,
+            "verifiedAt": 1798501961946,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/far-cry-6-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Far Cry 6 - Ps4 Físico - Sniper",
+            "price": 19990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/far-cry-6-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/CrisTalesPS5_b738e875-02a1-4a10-be3e-c82579b51602.jpg?v=1755370254",
+    "preorder": false,
+    "source": "8bits",
+    "product": "cris-tales-ps5",
+    "firstSeen": 1798501963046,
+    "name": "Cris Tales",
+    "id": 2021,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Cris Tales PS5",
+            "price": 39990,
+            "verifiedAt": 1798501963046,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/cris-tales-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Cris Tales - Ps5 Físico - Sniper",
+            "price": 39702,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/cris-tales-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39702
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Cris Tales - Ps5",
+            "url": "https://www.hites.com/cris-tales---ps5-10329000068001.html",
+            "price": 42990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502002345,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 42990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/CrisTalesPS4.jpg?v=1743452913",
+    "preorder": false,
+    "source": "8bits",
+    "product": "cris-tales-ps4",
+    "firstSeen": 1798501963046,
+    "name": "Cris Tales",
+    "id": 2022,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Cris Tales PS4",
+            "price": 34990,
+            "verifiedAt": 1798501963046,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/cris-tales-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Cris Tales - Ps4 Físico - Sniper",
+            "price": 29990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/cris-tales-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/back4bloodps5.jpg?v=1697305019",
+    "preorder": false,
+    "source": "8bits",
+    "product": "back-4-blood-ps5",
+    "firstSeen": 1798501963046,
+    "name": "Back 4 Blood",
+    "id": 2023,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Back 4 Blood PS5",
+            "price": 29990,
+            "verifiedAt": 1798501963046,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/back-4-blood-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Back 4 Blood  - Ps5  Físico",
+            "price": 29432,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/back-4-blood-ps5-fisico",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29432
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/tsubasaps5.jpg?v=1789506265",
+    "preorder": false,
+    "source": "8bits",
+    "product": "captain-tsubasa-2-world-fighters-ps5",
+    "firstSeen": 1798501944656,
+    "name": "Captain Tsubasa 2: World Fighters",
+    "id": 2024,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Captain Tsubasa 2: World Fighters PS5",
+            "price": 69990,
+            "verifiedAt": 1798501944656,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/captain-tsubasa-2-world-fighters-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "CAPTAIN TSUBASA 2 WORLD FIGHTERS - PS5",
+            "price": 74990,
+            "verifiedAt": 1798501929904,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/captain-tsubasa-2-world-fighters-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 74990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/045496906638.jpg?v=1783449439",
+    "preorder": false,
+    "source": "8bits",
+    "product": "splatoon-raiders-nintendo-switch-2",
+    "firstSeen": 1798501944656,
+    "name": "Splatoon Raiders",
+    "id": 2025,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Splatoon Raiders Nintendo Switch 2",
+            "price": 69990,
+            "verifiedAt": 1798501944656,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/splatoon-raiders-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Splatoon Raiders - Nintendo Switch 2",
+            "price": 79990,
+            "verifiedAt": 1798501929904,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/splatoon-raiders-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 79990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/0001-8346802828238254227.jpg?v=1781807101",
+    "preorder": false,
+    "source": "8bits",
+    "product": "star-fox-nintendo-switch-2",
+    "firstSeen": 1798501944656,
+    "name": "Star Fox",
+    "id": 2026,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Fox Nintendo Switch 2",
+            "price": 69990,
+            "verifiedAt": 1798501944656,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/star-fox-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "StarFox - Nintendo Switch 2",
+            "price": 69990,
+            "verifiedAt": 1798501929904,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/starfox-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/dragon-quest-vii-reimagined-ps5.jpg?v=1775602235",
+    "preorder": false,
+    "source": "8bits",
+    "product": "dragon-quest-vii-reimagined-ps5",
+    "firstSeen": 1798501945732,
+    "name": "Dragon Quest VII Reimagined",
+    "id": 2027,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Dragon Quest VII Reimagined PS5",
+            "price": 69990,
+            "verifiedAt": 1798501945732,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/dragon-quest-vii-reimagined-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "DRAGON QUEST VII REIMAGINED -EU-  PS5",
+            "price": 82990,
+            "verifiedAt": 1798501933165,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/dragon-quest-vii-reimagined-eu-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 82990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Dragon Quest Vii Reimagined Ps5",
+            "url": "https://www.hites.com/dragon-quest-vii-reimagined-ps5-10172000454001.html",
+            "price": 72990,
+            "currency": "CLP",
+            "seller": "Mathogames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798501997072,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 72990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/octopathtraveler0PS5.jpg?v=1766187151",
+    "preorder": false,
+    "source": "8bits",
+    "product": "octopath-traveler-0-ps5",
+    "firstSeen": 1798501946888,
+    "name": "Octopath Traveler 0",
+    "id": 2028,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Octopath Traveler 0 PS5",
+            "price": 64990,
+            "verifiedAt": 1798501946888,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/octopath-traveler-0-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 64990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Octopath Traveler 0 - PS5",
+            "price": 79990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/octopath-traveler-0-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 79990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/TheLastofusPart1PS5.jpg?v=1763757296",
+    "preorder": false,
+    "source": "8bits",
+    "product": "the-last-of-us-part-1-ps5",
+    "firstSeen": 1798501948031,
+    "name": "The Last of Us Part I",
+    "id": 2029,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "The Last of Us Part I PS5",
+            "price": 49990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/the-last-of-us-part-1-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "The Last Of Us Part I - Ps5 - Sniper",
+            "price": 54990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/the-last-of-us-part-i-ps5-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/hadesiiswitch.jpg?v=1762887778",
+    "preorder": false,
+    "source": "8bits",
+    "product": "hades-ii-nintendo-switch-2",
+    "firstSeen": 1798501948031,
+    "name": "Hades II",
+    "id": 2030,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Hades II Nintendo Switch 2",
+            "price": 54990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/hades-ii-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      },
+      {
+        "store": "bestmart",
+        "success": true,
+        "results": [
+          {
+            "name": "Juego Hades II Nintendo Switch 2",
+            "price": 54990,
+            "verifiedAt": 1798501926502,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "bestmart",
+            "url": "https://bestmart.cl/products/juego-kirby-hades-ii-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/FFTacticsPS5.jpg?v=1760399369",
+    "preorder": false,
+    "source": "8bits",
+    "product": "final-fantasy-tactics-the-ivalice-chronicles-ps5",
+    "firstSeen": 1798501948031,
+    "name": "Final Fantasy Tactics – The Ivalice Chronicles",
+    "id": 2031,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Final Fantasy Tactics – The Ivalice Chronicles PS5",
+            "price": 69990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/final-fantasy-tactics-the-ivalice-chronicles-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Final Fantasy Tactics - The Ivalice Chronicles - PS5",
+            "price": 79990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/final-fantasy-tactics-the-ivalice-chronicles-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 79990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/cronos.jpg?v=1759171868",
+    "preorder": false,
+    "source": "8bits",
+    "product": "cronos-the-new-dawn-ps5",
+    "firstSeen": 1798501949514,
+    "name": "Cronos: The New Dawn",
+    "id": 2032,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Cronos: The New Dawn PS5",
+            "price": 59990,
+            "verifiedAt": 1798501949514,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/cronos-the-new-dawn-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Cronos: The New Dawn Playstation 5 - Snipercl",
+            "price": 54990,
+            "verifiedAt": 1798501933165,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/cronos-the-new-dawn-playstation-5-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/dragonballkakarotdaimaps5.jpg?v=1754590896",
+    "preorder": false,
+    "source": "8bits",
+    "product": "dragon-ball-z-kakarot-daima-edition-ps5",
+    "firstSeen": 1798501950651,
+    "name": "Dragon Ball Z Kakarot Daima Edition",
+    "id": 2033,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Dragon Ball Z Kakarot Daima Edition PS5",
+            "price": 56990,
+            "verifiedAt": 1798501950651,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/dragon-ball-z-kakarot-daima-edition-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 56990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Dragon Ball Z Kakarot: Daima Edition Ps5 Físico - Snipercl",
+            "price": 34990,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/dragon-ball-z-kakarot-daima-edition-ps5-fisico-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/hollow_20night_20ps4.jpg?v=1697305220",
+    "preorder": false,
+    "source": "8bits",
+    "product": "hollow-knight-ps4",
+    "firstSeen": 1798501950651,
+    "name": "Hollow Knight",
+    "id": 2034,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Hollow Knight PS4",
+            "price": 44990,
+            "verifiedAt": 1798501950651,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/hollow-knight-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 44990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Hollow Knight - Ps4 Físico - Sniper",
+            "price": 49990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/hollow-knight-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/castlevaniaanniversarycollectionps4japanimport.jpg?v=1751390960",
+    "preorder": false,
+    "source": "8bits",
+    "product": "castlevania-anniversary-collection-ps4-japan-import",
+    "firstSeen": 1798501950651,
+    "name": "Castlevania Anniversary Collection",
+    "id": 2035,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Castlevania Anniversary Collection PS4 (Japan Import)",
+            "price": 54990,
+            "verifiedAt": 1798501950651,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/castlevania-anniversary-collection-ps4-japan-import",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Castlevania Anniversary Collection - Ps4 Físico - Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/castlevania-anniversary-collection-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/ps5_unicorn_overload_2.jpg?v=1716825890",
+    "preorder": false,
+    "source": "8bits",
+    "product": "unicorn-overlord-ps5",
+    "firstSeen": 1798501951796,
+    "name": "Unicorn Overlord",
+    "id": 2036,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Unicorn Overlord PS5",
+            "price": 59990,
+            "verifiedAt": 1798501951796,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/unicorn-overlord-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Unicorn Overlord - Ps5 Físico - Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/unicorn-overlord-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/NEONWHITE.jpg?v=1744315546",
+    "preorder": false,
+    "source": "8bits",
+    "product": "neon-white-ps5",
+    "firstSeen": 1798501951796,
+    "name": "Neon White",
+    "id": 2037,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Neon White PS5",
+            "price": 29990,
+            "verifiedAt": 1798501951796,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/neon-white-ps5",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Neon White - Playstation 5 Fisico Sniper",
+            "price": 43990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/neon-white-playstation-5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 43990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/fantasianps5japan.jpg?v=1734025014",
+    "preorder": false,
+    "source": "8bits",
+    "product": "fantasian-neo-dimension-ps5-japan-import",
+    "firstSeen": 1798501952902,
+    "name": "Fantasian Neo Dimension",
+    "id": 2038,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Fantasian Neo Dimension PS5 (Japan Import)",
+            "price": 59990,
+            "verifiedAt": 1798501952902,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/fantasian-neo-dimension-ps5-japan-import",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Fantasian Neo Dimension Playstation 5 Ps5 Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/fantasian-neo-dimension-playstation-5-ps5-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-662248921549-0-8ab3fc96-e8ea-4511-956a-8321cbe81450.jpg?v=1795807613",
+    "preorder": false,
+    "source": "sniper",
+    "product": "just-cause-4-ps4",
+    "firstSeen": 1798501927399,
+    "name": "Just Cause 4",
+    "id": 2039,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Just Cause 4 Ps4 – Sellado ",
+            "url": "https://fixgames.cl/producto/just-cause-4-ps4-sellado/",
+            "price": 18000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 18000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Just Cause 4 - PS4",
+            "price": 24990,
+            "verifiedAt": 1798501927399,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/just-cause-4-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/91l-d47uubl-5d79c471-ee1c-4fcb-9add-fcfb05cf1990.jpg?v=1772846171",
+    "preorder": false,
+    "source": "sniper",
+    "product": "watch-dogs-standard-edition-playstation-4-fisico",
+    "firstSeen": 1798501939635,
+    "name": "Watch Dogs Standard Edition",
+    "id": 2040,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs Ps4 – Sellado ",
+            "url": "https://fixgames.cl/producto/watch-dogs-ps4-sellado/",
+            "price": 18000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 18000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Watch Dogs Standard Edition Playstation 4 (físico)",
+            "price": 9990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/watch-dogs-standard-edition-playstation-4-fisico",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 9990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-711719529194-1-8256e304-576d-4075-863c-6bd709acda2b.jpg?v=1787680746",
+    "preorder": false,
+    "source": "sniper",
+    "product": "medievil-ps4",
+    "firstSeen": 1798501937463,
+    "name": "Medievil",
+    "id": 2041,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "MediEvil Ps4 ",
+            "url": "https://fixgames.cl/producto/medievil-ps4/",
+            "price": 20000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 20000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Medievil - Ps4",
+            "price": 29432,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/medievil-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29432
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-22t153307132-dbafc847-dc0b-4204-a01e-0a7b41f26763.jpg?v=1772845556",
+    "preorder": false,
+    "source": "sniper",
+    "product": "batman-return-to-arkham-ps4-juego-fisico-sniper-game",
+    "firstSeen": 1798501940788,
+    "name": "Batman Return To Arkham",
+    "id": 2042,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Batman Return to Arkham Ps4 ",
+            "url": "https://fixgames.cl/producto/batman-return-to-arkham-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Batman Return To Arkham - Ps4 Juego Físico - Sniper Game",
+            "price": 24432,
+            "verifiedAt": 1798501940788,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/batman-return-to-arkham-ps4-juego-fisico-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24432
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-20t110424161-3f67c09c-0c98-464c-b353-b20cf0632cd3.jpg?v=1779289481",
+    "preorder": false,
+    "source": "sniper",
+    "product": "star-wars-squadrons-ps4-fisico-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Star Wars: Squadrons",
+    "id": 2043,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Wars Squadrons Ps4 ",
+            "url": "https://fixgames.cl/producto/star-wars-squadrons-ps4/",
+            "price": 12000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 12000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Wars: Squadrons - Ps4 Físico - Sniper",
+            "price": 19990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/star-wars-squadrons-ps4-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Star Wars Squadrons - Ps4",
+            "url": "https://www.hites.com/star-wars-squadrons---ps4-10329000224001.html",
+            "price": 21990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502002345,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 21990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t110554836-ae14c1a5-17dc-41de-87c2-6ddedb6b7601.jpg?v=1773956074",
+    "preorder": false,
+    "source": "sniper",
+    "product": "lego-marvel-superheroes-2-juego-fisico-ps4-sniper-game",
+    "firstSeen": 1798501938551,
+    "name": "Lego Marvel Superheroes 2",
+    "id": 2044,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Lego Marvel Super Heroes 2 Ps4 ",
+            "url": "https://fixgames.cl/producto/lego-marvel-super-heroes-2-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Lego Marvel Superheroes 2 - Juego Físico Ps4 - Sniper Game",
+            "price": 23990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/lego-marvel-superheroes-2-juego-fisico-ps4-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 23990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t105907004-1e2bfefc-2a0c-409d-a378-8e53e65d0ce1.jpg?v=1773956942",
+    "preorder": false,
+    "source": "sniper",
+    "product": "tom-clancys-the-division-2-ps4-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Tom Clancy's The Division 2",
+    "id": 2045,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Tom Clancy’s The Division 2 Ps4 ",
+            "url": "https://fixgames.cl/producto/tom-clancys-the-division-2-ps4/",
+            "price": 10000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 10000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Tom Clancy's The Division 2 - Ps4 - Sniper",
+            "price": 9990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/tom-clancys-the-division-2-ps4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 9990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-11-17t172832376-e3a7b123-a404-4365-9a23-f48b5fbd8f1c.jpg?v=1794947508",
+    "preorder": false,
+    "source": "sniper",
+    "product": "call-of-duty-black-ops-4-ps4-eu",
+    "firstSeen": 1798501928691,
+    "name": "Call of Duty: Black Ops 4",
+    "id": 2046,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Call of Duty Black ops 4 PS4 ",
+            "url": "https://fixgames.cl/producto/call-of-duty-black-ops-iiii-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Call of Duty: Black Ops 4 - PS4 - EU",
+            "price": 24990,
+            "verifiedAt": 1798501928691,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/call-of-duty-black-ops-4-ps4-eu",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-11-18t124636675-0e345d77-81db-4f6c-8385-c8e097dae486.jpg?v=1795016933",
+    "preorder": false,
+    "source": "sniper",
+    "product": "marvel-vs-capcom-infinite-ps4-eu",
+    "firstSeen": 1798501928691,
+    "name": "Marvel vs Capcom Infinite",
+    "id": 2047,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Marvel vs Capcom Infinite PS4 ",
+            "url": "https://fixgames.cl/producto/marvel-vs-capcom-infinite-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Marvel vs Capcom Infinite - Ps4 - EU",
+            "price": 24990,
+            "verifiedAt": 1798501928691,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/marvel-vs-capcom-infinite-ps4-eu",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-722674121064-0-a2e4bd80-4501-48d4-b873-cb823cb3a891.jpg?v=1795637806",
+    "preorder": false,
+    "source": "sniper",
+    "product": "project-cars-complete-edition-ps4",
+    "firstSeen": 1798501928691,
+    "name": "Project Cars Complete Edition",
+    "id": 2048,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Project Cars Complete Edition Ps4 ",
+            "url": "https://fixgames.cl/producto/project-cars-complete-edition-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Project Cars Complete Edition - PS4",
+            "price": 69990,
+            "verifiedAt": 1798501928691,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/project-cars-complete-edition-ps4",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-17t145416661-0f31fd8d-ddd9-4420-b57d-3e88de94adab.jpg?v=1773960606",
+    "preorder": false,
+    "source": "sniper",
+    "product": "for-honor-ps4-juego-fisico-sniper-game",
+    "firstSeen": 1798501934250,
+    "name": "For Honor",
+    "id": 2049,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "For Honor Ps4 ",
+            "url": "https://fixgames.cl/producto/for-honor-ps4/",
+            "price": 12000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 12000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "For Honor - Ps4 Juego Físico - Sniper Game",
+            "price": 14990,
+            "verifiedAt": 1798501934250,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/for-honor-ps4-juego-fisico-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 14990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-03t110451729-97598fcc-3e56-4034-a33d-f7ca594d3f25.jpg?v=1780499106",
+    "preorder": false,
+    "source": "sniper",
+    "product": "fallout-76-ps4-juego-fisico-sniper-game",
+    "firstSeen": 1798501940788,
+    "name": "Fallout 76",
+    "id": 2050,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Fallout 76  Ps4 ",
+            "url": "https://fixgames.cl/producto/fallout-76-ps4/",
+            "price": 10000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 10000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Fallout 76 - Ps4 Juego Físico - Sniper Game",
+            "price": 29414,
+            "verifiedAt": 1798501940788,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/fallout-76-ps4-juego-fisico-sniper-game",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29414
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/401919d3-343b-4dc0-ad92-3606accd52ec-d_nq_np_707410-mlc29339117905_022019-f.jpg?v=1772852661",
+    "preorder": false,
+    "source": "sniper",
+    "product": "deus-ex-mankind-divided-ps4-juego-fisico",
+    "firstSeen": 1798501936376,
+    "name": "Deus Ex Mankind Divided",
+    "id": 2051,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Deus Ex Mankind Divided  Ps4 ",
+            "url": "https://fixgames.cl/producto/deus-ex-mankind-divided-ps4/",
+            "price": 12000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 12000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Deus Ex Mankind Divided -ps4 - Juego Fisico",
+            "price": 24432,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/deus-ex-mankind-divided-ps4-juego-fisico",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24432
+      }
+    ]
+  },
+  {
+    "name": "LEGO Horizon Adventures",
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/711719583769_001.jpg?v=1749411296",
+    "preorder": false,
+    "source": "8bits",
+    "product": "lego-horizon-adventures-ps5",
+    "firstSeen": 1798501951796,
+    "id": 2052,
+    "initialOffers": [
+      {
+        "store": "abc",
+        "success": true,
+        "results": [
+          {
+            "name": "Juego Sony PS5 LEGO Horizon Adventures",
+            "price": 59990,
+            "normalPrice": 99990,
+            "url": "https://www.abc.cl/juego-sony-ps5-lego-horizon-adventures/28165528.html",
+            "currency": "CLP",
+            "seller": "ABC",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798501936631,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 59990
+      },
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Lego Horizon Adventures PS5",
+            "price": 24990,
+            "verifiedAt": 1798501951796,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/lego-horizon-adventures-ps5",
+            "availability": "stock",
+            "grouped": true,
+            "conditionLabel": null
+          }
+        ],
+        "bestPrice": 24990
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Playstation Lego Horizon Adventures Estándar Ps5 Físico",
+            "price": 49990,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/playstation-lego-horizon-adventures-estandar-ps5-fisico",
+            "availability": "stock",
+            "grouped": true,
+            "conditionLabel": null
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "PS4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-20t103204405-08a2a770-0693-405b-8eac-cbd7f91836a0.jpg?v=1779287538",
+    "preorder": false,
+    "source": "sniper",
+    "product": "steep-fisico-ps4-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Steep",
+    "id": 2053,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Steep PS4 ",
+            "url": "https://fixgames.cl/producto/steep-ps4/",
+            "price": 15000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502007264,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 15000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Steep - Físico Ps4 - Sniper",
+            "price": 14990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/steep-fisico-ps4-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 14990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-07t102149578-533fc126-a9b1-478a-8376-d1cf1033cb5e.jpg?v=1778163726",
+    "preorder": false,
+    "source": "sniper",
+    "product": "the-lord-of-the-rings-gollum-ps5-fisico-sniper",
+    "firstSeen": 1798501938551,
+    "name": "The Lord Of The Rings Gollum",
+    "id": 2054,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "The Lord of the rings Gollum  Ps5 – Sellado ",
+            "url": "https://fixgames.cl/producto/the-lord-of-the-rings-gollum-ps5/",
+            "price": 25000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 25000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "The Lord Of The Rings Gollum - Ps5 Físico - Sniper",
+            "price": 24990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/the-lord-of-the-rings-gollum-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t162041848-1963fcce-ad9c-4e5f-8059-f8aed3d9c96e.jpg?v=1773873029",
+    "preorder": false,
+    "source": "sniper",
+    "product": "forspoken-ps5-fisico-sniper",
+    "firstSeen": 1798501930992,
+    "name": "Forspoken",
+    "id": 2055,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Forspoken Ps5 – Sellado ",
+            "url": "https://fixgames.cl/producto/forspoken-ps5/",
+            "price": 25000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 25000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Forspoken - Ps5 Físico - Sniper",
+            "price": 19990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/forspoken-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 19990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-30t160433336-d400a64e-6470-4f89-82e0-67ff67b73d85.jpg?v=1772851792",
+    "preorder": false,
+    "source": "sniper",
+    "product": "returnal-ps5-fisico-sniper",
+    "firstSeen": 1798501936376,
+    "name": "Returnal",
+    "id": 2056,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Returnal Ps5 Usado",
+            "url": "https://fixgames.cl/producto/returnal-ps5/",
+            "price": 20000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "used",
+            "conditionLabel": "Usado",
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 20000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Returnal - Ps5 Físico - Sniper",
+            "price": 49711,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/returnal-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49711
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-10-30t153637503-23e5f9b8-75ca-4a7a-ae15-b994df59a3c3.jpg?v=1793385429",
+    "preorder": false,
+    "source": "sniper",
+    "product": "assassins-creed-valhalla-fisico-ps5-sniper",
+    "firstSeen": 1798501930992,
+    "name": "Assassin's Creed Valhalla",
+    "id": 2057,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Assassin´s Creed Valhalla Ps5 Usado",
+            "url": "https://fixgames.cl/producto/assassins-creed-valhalla-ps5/",
+            "price": 35000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "used",
+            "conditionLabel": "Usado",
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 35000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Assassin's Creed Valhalla - Físico Ps5 - Sniper",
+            "price": 34990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/assassins-creed-valhalla-fisico-ps5-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-25t114013856-50257b13-4ea4-48c2-b2b3-1dc5c35864c7.jpg?v=1779723630",
+    "preorder": false,
+    "source": "sniper",
+    "product": "gran-turismo-7-ps5-fisico-sniper",
+    "firstSeen": 1798501939635,
+    "name": "Gran Turismo 7",
+    "id": 2058,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Gran turismo 7 Ps5 ",
+            "url": "https://fixgames.cl/producto/gran-turismo-7-ps5/",
+            "price": 35000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "unknown",
+            "conditionLabel": "Por confirmar",
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 35000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Gran Turismo 7 - Ps5 Físico - Sniper",
+            "price": 54990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/gran-turismo-7-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Gran Turismo 7 - Ps5",
+            "url": "https://www.hites.com/gran-turismo-7---ps5-10329000007001.html",
+            "price": 71990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798501997072,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 71990
+      }
+    ]
+  },
+  {
+    "platform": "PS5",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/8747544c-5553-4c41-b1b2-8fd1f0042c84-d_nq_np_623557-mlc53089676904_122022-f.jpg?v=1772842997",
+    "preorder": false,
+    "source": "sniper",
+    "product": "gotham-knights-ps5-fisico-sniper",
+    "firstSeen": 1798501930992,
+    "name": "Gotham Knights",
+    "id": 2059,
+    "initialOffers": [
+      {
+        "store": "fixgames",
+        "success": true,
+        "results": [
+          {
+            "name": "Gotham knights Ps5 Usado",
+            "url": "https://fixgames.cl/producto/gotham-knights-ps5/",
+            "price": 25000,
+            "seller": "Fix Games",
+            "currency": "CLP",
+            "availability": "stock",
+            "condition": "used",
+            "conditionLabel": "Usado",
+            "verifiedAt": 1798502008679,
+            "format": "physical",
+            "grouped": true
+          }
+        ],
+        "bestPrice": 25000
+      },
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Gotham Knights - Ps5 Físico - Sniper",
+            "price": 49990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/gotham-knights-ps5-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-05t164149387-b10b3583-95c8-4010-a013-9fbfb5425d99.jpg?v=1772853930",
+    "preorder": false,
+    "source": "sniper",
+    "product": "ben-10-juego-fisico-nintendo-switch-sniper-1",
+    "firstSeen": 1798501927399,
+    "name": "Ben 10",
+    "id": 2060,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Ben 10 - Juego Fisico - Nintendo Switch - Sniper",
+            "price": 33711,
+            "verifiedAt": 1798501927399,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/ben-10-juego-fisico-nintendo-switch-sniper-1",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 33711
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/d4a7a337-b606-4f89-a093-d898702302f7-d_nq_np_949059-mlc92043795750_092025-f.jpg?v=1772850594",
+    "preorder": false,
+    "source": "sniper",
+    "product": "sanabi-nintendo-switch-snipercl-1",
+    "firstSeen": 1798501937463,
+    "name": "Sanabi",
+    "id": 2061,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Sanabi Nintendo Switch - Snipercl",
+            "price": 59990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/sanabi-nintendo-switch-snipercl-1",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-21-fa885f52-9de1-47cc-8a85-a5670baedc22.jpg?v=1779724889",
+    "preorder": false,
+    "source": "sniper",
+    "product": "bubble-bobble-4-friends-special-ed-nintendo-switch-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Bubble Bobble 4 Friends Special Ed",
+    "id": 2062,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Bubble Bobble 4 Friends Special Ed- Nintendo Switch - Sniper",
+            "price": 54990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/bubble-bobble-4-friends-special-ed-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-2065136171749-2-051cec23-318b-48d9-92e5-cf8d1b1c3ca9.jpg?v=1794929507",
+    "preorder": false,
+    "source": "sniper",
+    "product": "apollo-justice-ace-attorney-trilogy-nintendo-switch-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Apollo Justice Ace Attorney Trilogy",
+    "id": 2063,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Apollo Justice Ace Attorney Trilogy Nintendo Switch Sniper",
+            "price": 64990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/apollo-justice-ace-attorney-trilogy-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 64990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-13t153855324-2d79ca2d-31f4-4763-9e73-080c2b318f90.jpg?v=1778701147",
+    "preorder": false,
+    "source": "sniper",
+    "product": "slave-zero-x-nintendo-switch-fisico-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Slave Zero X",
+    "id": 2064,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Slave Zero X Nintendo Switch Fisico Sniper",
+            "price": 39990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/slave-zero-x-nintendo-switch-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-18t124721257-a1e26558-a640-4825-9fa9-a838649f2814.jpg?v=1779122851",
+    "preorder": false,
+    "source": "sniper",
+    "product": "blazing-strike-nintendo-switch-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Blazing Strike",
+    "id": 2065,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Blazing Strike - Nintendo Switch - Sniper",
+            "price": 64990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/blazing-strike-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 64990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/66c36193-70e1-4451-95c5-6cb797d65306-d_nq_np_710185-mla85727663345_062025-f.jpg?v=1772850061",
+    "preorder": false,
+    "source": "sniper",
+    "product": "lost-ruins-nintendo-switch-snipercl",
+    "firstSeen": 1798501937463,
+    "name": "Lost Ruins",
+    "id": 2066,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Lost Ruins Nintendo Switch - Snipercl",
+            "price": 69990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/lost-ruins-nintendo-switch-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-19t170707619-b4a4d6c2-7c3d-4903-95cd-487f8c7f08d0.jpg?v=1772849741",
+    "preorder": false,
+    "source": "sniper",
+    "product": "monster-hunter-rise-nintendo-switch-sniper",
+    "firstSeen": 1798501937463,
+    "name": "Monster Hunter: Rise",
+    "id": 2067,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Monster Hunter: Rise - Nintendo Switch - Sniper",
+            "price": 34990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/monster-hunter-rise-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-13t155523558-989c8b40-eaac-4b2d-a707-7a87215dda57.jpg?v=1778702153",
+    "preorder": false,
+    "source": "sniper",
+    "product": "snk-vs-capcom-chaos-svc-chaos-nintendo-switch",
+    "firstSeen": 1798501937463,
+    "name": "Snk Vs Capcom Chaos Svc Chaos",
+    "id": 2068,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Snk Vs Capcom Chaos Svc Chaos Nintendo Switch",
+            "price": 34990,
+            "verifiedAt": 1798501937463,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/snk-vs-capcom-chaos-svc-chaos-nintendo-switch",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t135517772-c1c9015a-78ed-44b9-aa9a-855e72ab27f0.jpg?v=1780084108",
+    "preorder": false,
+    "source": "sniper",
+    "product": "bob-esponja-a-patrick-star-game-nintendo-switch-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Bob Esponja A Patrick Star Game",
+    "id": 2069,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Bob Esponja A Patrick Star Game - Nintendo Switch Sniper",
+            "price": 29990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/bob-esponja-a-patrick-star-game-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/1a2835e1-155d-40f6-9d04-d2b1c6073abc-d_nq_np_840909-mlc80531063549_112024-f.jpg?v=1772848996",
+    "preorder": false,
+    "source": "sniper",
+    "product": "tomb-raider-1-2-3-remastered-nintendo-switch-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Tomb Raider 1 2 3 Remastered",
+    "id": 2070,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Tomb Raider 1 2 3 Remastered Nintendo Switch Sniper",
+            "price": 54990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/tomb-raider-1-2-3-remastered-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-31t121529932-9220911f-44f5-4639-bcb2-663148510c3e.jpg?v=1772848574",
+    "preorder": false,
+    "source": "sniper",
+    "product": "absolum-nintendo-switch",
+    "firstSeen": 1798501938551,
+    "name": "Absolum",
+    "id": 2071,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Absolum - Nintendo Switch",
+            "price": 64990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/absolum-nintendo-switch",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 64990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-14t121251282-3b267963-753b-498e-9578-33d257514452.jpg?v=1772848036",
+    "preorder": false,
+    "source": "sniper",
+    "product": "octopath-traveler-0-nintendo-switch-eu",
+    "firstSeen": 1798501938551,
+    "name": "Octopath Traveler 0",
+    "id": 2072,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Octopath Traveler 0 - Nintendo Switch EU",
+            "price": 73990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/octopath-traveler-0-nintendo-switch-eu",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 73990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-19t111348536-0a054f26-aa03-4728-9807-05799ab3605f.jpg?v=1772847882",
+    "preorder": false,
+    "source": "sniper",
+    "product": "bravely-default-ii-nintendo-switch-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Bravely Default Ii",
+    "id": 2073,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Bravely Default Ii - Nintendo Switch - Sniper",
+            "price": 26990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/bravely-default-ii-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 26990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Bravely Default Ii - Nintendo Switch",
+            "url": "https://www.hites.com/bravely-default-ii---nintendo-switch-10329000104001.html",
+            "price": 53990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502002345,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 53990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t181104630-b8a08945-7fd8-48e7-84ba-0bc323bec874.jpg?v=1779228698",
+    "preorder": false,
+    "source": "sniper",
+    "product": "mario-golf-super-rush-nintendo-switch-fisico-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Mario Golf Super Rush",
+    "id": 2074,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Mario Golf Super Rush - Nintendo Switch Físico - Sniper",
+            "price": 39990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/mario-golf-super-rush-nintendo-switch-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      },
+      {
+        "store": "hites",
+        "success": true,
+        "results": [
+          {
+            "name": "Mario Golf Super Rush - Nintendo Switch",
+            "url": "https://www.hites.com/mario-golf-super-rush---nintendo-switch-10329000132001.html",
+            "price": 54990,
+            "currency": "CLP",
+            "seller": "Megagames",
+            "grouped": true,
+            "condition": "new",
+            "conditionLabel": null,
+            "verifiedAt": 1798502002345,
+            "format": "physical"
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-4-1d74930e-271d-4f27-936f-f0368633c95e.jpg?v=1772847576",
+    "preorder": false,
+    "source": "sniper",
+    "product": "little-nightmares-iii-nintendo-switch",
+    "firstSeen": 1798501938551,
+    "name": "Little Nightmares III",
+    "id": 2075,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Little Nightmares III - Nintendo Switch",
+            "price": 49990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/little-nightmares-iii-nintendo-switch",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-19t173923611-186cb832-8102-4655-baba-870b1459b712.jpg?v=1772847534",
+    "preorder": false,
+    "source": "sniper",
+    "product": "marvel-vs-capcom-fighting-collection-nintendo-switch-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Marvel Vs Capcom Fighting Collection",
+    "id": 2076,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Marvel Vs Capcom Fighting Collection Nintendo Switch Sniper",
+            "price": 39990,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/marvel-vs-capcom-fighting-collection-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/475c2e5c-1140-43a1-a4a3-9eacd1611501-d_nq_np_870110-mlc79866906666_102024-f.jpg?v=1772847244",
+    "preorder": false,
+    "source": "sniper",
+    "product": "cat-quest-iii-nintendo-switch",
+    "firstSeen": 1798501939635,
+    "name": "Cat Quest Iii",
+    "id": 2077,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Cat Quest Iii Nintendo Switch",
+            "price": 49990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/cat-quest-iii-nintendo-switch",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 49990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-05t152934166-4fa7f183-ebcf-4244-9134-1b19c88f485a.jpg?v=1780687825",
+    "preorder": false,
+    "source": "sniper",
+    "product": "fantasian-neo-dimension-nintendo-switch-sniper",
+    "firstSeen": 1798501939635,
+    "name": "Fantasian Neo Dimension",
+    "id": 2078,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Fantasian Neo Dimension Nintendo Switch Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/fantasian-neo-dimension-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t105632172-f63c46ed-8b0e-49af-9ae9-99f36871472f.jpg?v=1779202602",
+    "preorder": false,
+    "source": "sniper",
+    "product": "rune-factory-4-special-nintendo-switch-sniper",
+    "firstSeen": 1798501939635,
+    "name": "Rune Factory 4 Special",
+    "id": 2079,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Rune Factory 4 Special - Nintendo Switch - Sniper",
+            "price": 38990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/rune-factory-4-special-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 38990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-29t155438306-6e104d6b-fefd-4969-a417-28755125cb26.jpg?v=1772846573",
+    "preorder": false,
+    "source": "sniper",
+    "product": "emio-the-smiling-man-nintendo-switch-sniper",
+    "firstSeen": 1798501939635,
+    "name": "Emio - The Smiling Man",
+    "id": 2080,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Emio - The Smiling Man Nintendo Switch Sniper",
+            "price": 59990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/emio-the-smiling-man-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-31t124828352-5de058bd-81f4-4817-a7e0-85a23cc3a18a.jpg?v=1772846253",
+    "preorder": false,
+    "source": "sniper",
+    "product": "the-plucky-squire-nintendo-switch",
+    "firstSeen": 1798501939635,
+    "name": "THE PLUCKY SQUIRE",
+    "id": 2081,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "THE PLUCKY SQUIRE - Nintendo Switch",
+            "price": 54990,
+            "verifiedAt": 1798501939635,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/the-plucky-squire-nintendo-switch",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 54990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-30t153345311-a5452433-e9e6-48e9-8fb3-3c61bb19885e.jpg?v=1772845636",
+    "preorder": false,
+    "source": "sniper",
+    "product": "little-nightmares-ii-nintendo-switch-sniper",
+    "firstSeen": 1798501940788,
+    "name": "Little Nightmares Ii",
+    "id": 2082,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Little Nightmares Ii - Nintendo Switch - Sniper",
+            "price": 34990,
+            "verifiedAt": 1798501940788,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/little-nightmares-ii-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t132349917-70612917-f686-4317-bdeb-819e74d056a9.jpg?v=1779211462",
+    "preorder": false,
+    "source": "sniper",
+    "product": "dave-the-diver-anniversary-edition-nintendo-switch-fisico",
+    "firstSeen": 1798501942916,
+    "name": "Dave The Diver: Anniversary Edition",
+    "id": 2083,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Dave The Diver: Anniversary Edition - Nintendo Switch Fisico",
+            "price": 34990,
+            "verifiedAt": 1798501942916,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/dave-the-diver-anniversary-edition-nintendo-switch-fisico",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-19t130147655-03e9df1c-53ea-4650-a54a-cc3d84f13cd3.jpg?v=1772843713",
+    "preorder": false,
+    "source": "sniper",
+    "product": "mario-luigi-brothership-nintendo-switch-sniper",
+    "firstSeen": 1798501930992,
+    "name": "Mario & Luigi Brothership",
+    "id": 2084,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Mario & Luigi Brothership Nintendo Switch - Sniper",
+            "price": 39990,
+            "verifiedAt": 1798501930992,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/mario-luigi-brothership-nintendo-switch-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-05t161224539-6a3b9266-7fc7-4ebb-869a-3874796f1005.jpg?v=1780690390",
+    "preorder": false,
+    "source": "sniper",
+    "product": "hades-xbox-series-x-sniper",
+    "firstSeen": 1798501938551,
+    "name": "Hades",
+    "id": 2085,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Hades - Xbox Series X - Sniper",
+            "price": 34720,
+            "verifiedAt": 1798501938551,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/hades-xbox-series-x-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 34720
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-83717302704-1-fbb17c49-1e90-420a-bfb0-814364a195e3.jpg?v=1772843909",
+    "preorder": false,
+    "source": "sniper",
+    "product": "silent-hill-f-us-xbox-series-x-snipercl",
+    "firstSeen": 1798501941889,
+    "name": "Silent Hill f",
+    "id": 2086,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Silent Hill f (US) Xbox Series X - SniperCL",
+            "price": 94990,
+            "verifiedAt": 1798501941889,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/silent-hill-f-us-xbox-series-x-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 94990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-04t152001638-8fa67b3d-10b9-43da-bb0f-97be93834e05.jpg?v=1772843496",
+    "preorder": false,
+    "source": "sniper",
+    "product": "assassins-creed-valhalla-drakkar-ed-xbox-series-x-sniper",
+    "firstSeen": 1798501941889,
+    "name": "Assassin's Creed Valhalla Drakkar Ed",
+    "id": 2087,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Assassin's Creed Valhalla Drakkar Ed- Xbox Series X - Sniper",
+            "price": 39720,
+            "verifiedAt": 1798501941889,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/assassins-creed-valhalla-drakkar-ed-xbox-series-x-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39720
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-64-0162f657-e1c4-4afa-831d-8c836b9cff62.jpg?v=1779736733",
+    "preorder": false,
+    "source": "sniper",
+    "product": "mortal-kombat-1-xbox-series-x-fisico-sniper",
+    "firstSeen": 1798501942916,
+    "name": "Mortal Kombat 1",
+    "id": 2088,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Mortal Kombat 1 - Xbox Series X Físico - Sniper",
+            "price": 69990,
+            "verifiedAt": 1798501942916,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/mortal-kombat-1-xbox-series-x-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-11-12t163835367-8f584c74-7275-4047-ac99-e862c8300271.jpg?v=1772841925",
+    "preorder": false,
+    "source": "sniper",
+    "product": "jurassic-world-evolution-3-xbox-series-x",
+    "firstSeen": 1798501942916,
+    "name": "Jurassic World Evolution 3",
+    "id": 2089,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Jurassic World Evolution 3 - Xbox Series X",
+            "price": 84990,
+            "verifiedAt": 1798501942916,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/jurassic-world-evolution-3-xbox-series-x",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 84990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-04t130037058-48e18d7f-7871-4f84-94f3-4e4e71dd695f.jpg?v=1772850347",
+    "preorder": false,
+    "source": "sniper",
+    "product": "diablo-iv-xbox-series-x-fisico-sniper",
+    "firstSeen": 1798501933165,
+    "name": "Diablo Iv",
+    "id": 2090,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Diablo Iv -  Xbox Series X Físico - Sniper",
+            "price": 64890,
+            "verifiedAt": 1798501933165,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/diablo-iv-xbox-series-x-fisico-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 64890
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-37-c5fdb8ba-dd59-4670-9ce7-ccbb50bf3d17.jpg?v=1778180533",
+    "preorder": false,
+    "source": "sniper",
+    "product": "tennis-world-tour-2-xbox-series-x",
+    "firstSeen": 1798501934250,
+    "name": "Tennis World Tour 2",
+    "id": 2091,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Tennis World Tour 2 - Xbox series X",
+            "price": 29990,
+            "verifiedAt": 1798501934250,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/tennis-world-tour-2-xbox-series-x",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 29990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-4-e9d404d6-f080-4b6d-856b-7bb95d6733a0.jpg?v=1776384252",
+    "preorder": false,
+    "source": "sniper",
+    "product": "fifa-23-standard-edition-xbox-series-x",
+    "firstSeen": 1798501935314,
+    "name": "Fifa 23 Standard edition",
+    "id": 2092,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Fifa 23 Standard edition - Xbox Series X",
+            "price": 24990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/fifa-23-standard-edition-xbox-series-x",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 24990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/5bade829-f8fc-43fe-ba5a-d86896b46fd9-d_nq_np_877504-mlc92797330644_092025-f.jpg?v=1772853861",
+    "preorder": false,
+    "source": "sniper",
+    "product": "hell-is-us-xbox-series-x-snipercl",
+    "firstSeen": 1798501935314,
+    "name": "Hell Is Us",
+    "id": 2093,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Hell Is Us /xbox Series X - Snipercl",
+            "price": 69990,
+            "verifiedAt": 1798501935314,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/hell-is-us-xbox-series-x-snipercl",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-22t181216411-b36f5902-9d2e-4bc8-bf51-fc30dc6f755e.jpg?v=1782166355",
+    "preorder": false,
+    "source": "sniper",
+    "product": "little-nightmares-ii-xbox-series-x-sniper-1",
+    "firstSeen": 1798501936376,
+    "name": "Little Nightmares Ii",
+    "id": 2094,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Little Nightmares Ii - Xbox Series X - Sniper",
+            "price": 39693,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/little-nightmares-ii-xbox-series-x-sniper-1",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 39693
+      }
+    ]
+  },
+  {
+    "platform": "Xbox Series X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/f42841c0-8166-4e30-885a-6edd7fe2638f-d_nq_np_646258-mlc54767240076_032023-f.jpg?v=1772851512",
+    "preorder": false,
+    "source": "sniper",
+    "product": "hogwarts-legacy-xbox-series-x-sniper",
+    "firstSeen": 1798501936376,
+    "name": "Hogwarts Legacy",
+    "id": 2095,
+    "initialOffers": [
+      {
+        "store": "sniper",
+        "success": true,
+        "results": [
+          {
+            "name": "Hogwarts Legacy - Xbox Series X - Sniper",
+            "price": 59990,
+            "verifiedAt": 1798501936376,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "sniper",
+            "url": "https://sniper.cl/products/hogwarts-legacy-xbox-series-x-sniper",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 59990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/KirbyAirRidersNSW2_606d2401-6d48-4697-878d-e4ec4b06e6fa.jpg?v=1761412267",
+    "preorder": false,
+    "source": "8bits",
+    "product": "kirby-air-riders-nintendo-switch-2",
+    "firstSeen": 1798501948031,
+    "name": "Kirby Air Riders",
+    "id": 2096,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Kirby Air Riders Nintendo Switch 2",
+            "price": 74990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/kirby-air-riders-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 74990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/MetroidPrime4NSW2conPIN_449a182f-e72b-42b4-8aeb-08353548c8c0.jpg?v=1763407497",
+    "preorder": false,
+    "source": "8bits",
+    "product": "metroid-prime-4-beyond-nintendo-switch-2",
+    "firstSeen": 1798501948031,
+    "name": "Metroid Prime 4: Beyond",
+    "id": 2097,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Metroid Prime 4: Beyond Nintendo Switch 2",
+            "price": 69990,
+            "verifiedAt": 1798501948031,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/metroid-prime-4-beyond-nintendo-switch-2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 69990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/0454969061534.jpg?v=1761764238",
+    "preorder": false,
+    "source": "8bits",
+    "product": "pokemon-legends-za-nsw2",
+    "firstSeen": 1798501950651,
+    "name": "Pokemon Legends: Z-A",
+    "id": 2098,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Pokemon Legends: Z-A Nintendo Switch 2",
+            "price": 76990,
+            "verifiedAt": 1798501950651,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/pokemon-legends-za-nsw2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 76990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/rn-image_picker_lib_temp_3262d90e-fa0f-499a-9d82-326992b3ba4f.png?v=1750455071",
+    "preorder": false,
+    "source": "8bits",
+    "product": "donkey-kong-bananza-nsw2",
+    "firstSeen": 1798501951796,
+    "name": "Donkey Kong Bananza",
+    "id": 2099,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Donkey Kong Bananza Nintendo Switch 2",
+            "price": 79990,
+            "verifiedAt": 1798501951796,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/donkey-kong-bananza-nsw2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 79990
+      }
+    ]
+  },
+  {
+    "platform": "Nintendo Switch 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/mariokartworldnsw2.jpg?v=1745870274",
+    "preorder": false,
+    "source": "8bits",
+    "product": "mario-kart-world-nsw2",
+    "firstSeen": 1798501951796,
+    "name": "Mario Kart World",
+    "id": 2100,
+    "initialOffers": [
+      {
+        "store": "8bits",
+        "success": true,
+        "results": [
+          {
+            "name": "Mario Kart World Nintendo Switch 2",
+            "price": 84990,
+            "verifiedAt": 1798501951796,
+            "condition": "new",
+            "format": "physical",
+            "currency": "CLP",
+            "seller": "8bits",
+            "url": "https://www.8-bits.cl/products/mario-kart-world-nsw2",
+            "availability": "stock",
+            "conditionLabel": null,
+            "grouped": true
+          }
+        ],
+        "bestPrice": 84990
+      }
+    ]
+  }
+]

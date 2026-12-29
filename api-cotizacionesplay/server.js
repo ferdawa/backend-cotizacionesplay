@@ -1,5 +1,9 @@
 import physicalGames from "./db/physical.json" with { type: "json" };
-import {cleanPrices,physical,discover,excluded} from "./services/discovery.js";
+import expansion from "./db/expansion.json" with { type: "json" };
+import coverage from "./db/coverage.json" with { type: "json" };
+import { searchHites } from "./scrapers/bulk.js";
+import { refreshFeeds } from "./services/feeds.js";
+import {cleanPrices,excluded} from "./services/discovery.js";
 import { searchMathogames, searchYoshiGame, searchFixGames } from "./scrapers/specialty.js";
 import { installLinks } from "./services/productLinks.js";
 import { searchMercadoLibre } from "./scrapers/direct.js";
@@ -45,6 +49,7 @@ function parseBooleanEnv(value, fallback) {
  */
 export const DEFAULT_STORES = [
   ...retailStores,
+  { name:"hites", once:true, search:searchHites },
   { name: "mercadolibre", search: searchMercadoLibre },
   { name: "mathogames", search: searchMathogames },
   { name: "yoshigame", search: searchYoshiGame },
@@ -76,7 +81,7 @@ function serializeGameWithState(game, state, cooldownMs, now = Date.now()) {
 
   return {
     ...game,
-    initial:undefined,
+    initial:undefined,initialOffers:undefined,
     prices: cachedPrices,
     ...(state?.priceTrend && { priceTrend: state.priceTrend }),
     lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString() : null,
@@ -97,7 +102,7 @@ function findGameByParam(catalog, rawId) {
  * Construye la aplicación Express con dependencias inyectables para facilitar pruebas.
  */
 export function createApp({
-  catalog: seed = [...games,...physicalGames],
+  catalog: seed = [...games,...physicalGames,...expansion],
   prices,
   updates,
   storage,
@@ -125,26 +130,41 @@ export function createApp({
     for (const game of await resolvedStorage.catalogChanges?.() || []) {
       ids.add(game.id);
       if (game.deleted) merged.delete(game.id);
-      else merged.set(game.id, { ...merged.get(game.id), ...game,initial:undefined });
+      else merged.set(game.id, { ...merged.get(game.id), ...game,initial:undefined,initialOffers:undefined });
     }
     const active=[...merged.values()].filter(g=>!excluded.test(g.name));
     catalog.splice(0,catalog.length,...active);
-    const seeded=catalog.filter(g=>g.initial);
-    const existing=seeded.length ? await resolvedStorage.getAllGameStates() : null;
-    for(const game of seeded){
-      if(!game.initial) continue;
-      const initial=game.initial;
-      const state=existing.get(game.id)||{};
-      if(!state.lastUpdate && !state.prices?.length && game.firstSeen && physical(initial.results[0]))
-        await resolvedStorage.saveGamePrices(game.id,[initial],game.firstSeen);
+    if(!seed.some(g=>g.initial || g.initialOffers))return;
+    const migrated=(await resolvedStorage.reviewItems?.())?.has("physical-200");
+    if(migrated)return;
+    const existing=await resolvedStorage.getAllGameStates();
+    const links=await resolvedStorage.linkedStores?.()||new Set();
+    // Seed in small sequential batches, without starting a store search or replacing manual edits.
+    for(let offset=0;offset<catalog.length;offset+=25){
+      for(const game of catalog.slice(offset,offset+25)){
+        const state=existing.get(game.id)||{};
+        const extra=coverage.find(x=>x.id===game.id && x.name===game.name && x.platform===game.platform);
+        const first=!state.lastUpdate && !state.prices?.length;
+        const initial=first ? game.initialOffers || (game.initial?[game.initial]:[]) : [];
+        const old=cleanPrices(state.prices);
+        const offers=cleanPrices([...initial,...(extra?.offers||[])]).filter(p=>
+          !old.some(o=>o.store===p.store) && (!state.lastUpdate || p.results[0].verifiedAt>state.lastUpdate));
+        if(!offers.length)continue;
+        const changed=offers.filter(p=>!links.has(game.id+":"+p.store));
+        if(!changed.length)continue;
+        const time=Math.max(...changed.map(p=>p.results[0].verifiedAt||game.firstSeen));
+        await resolvedStorage.saveGamePrices(game.id,[...old,...changed],state.lastUpdate||time,changed,time);
+      }
+      await new Promise(resolve=>setImmediate(resolve));
     }
+    await resolvedStorage.saveReview?.("physical-200",{done:true});
   });
   app.locals.ready = readyPromise;
 
   const updater = createPriceUpdater({
     catalog,
     storage: resolvedStorage,
-    discover:stores===DEFAULT_STORES && seed.some(g=>g.initial) ? ()=>discover(catalog,ids,resolvedStorage) : null,
+    discover:stores===DEFAULT_STORES && seed.includes(expansion[0]) ? options=>refreshFeeds(catalog,resolvedStorage,options) : null,
     stores,
     storeConcurrency,
     cooldownMs,
@@ -215,7 +235,7 @@ export function createApp({
       const states = await resolvedStorage.getAllGameStates();
       const now = Date.now();
       const gamesWithPrices = catalog.map((game) =>
-        serializeGameWithState(game, states.get(game.id), cooldownMs, now)
+        ({...serializeGameWithState(game, states.get(game.id), cooldownMs, now),views:updater.views(game.id)})
       );
 
       res.json({

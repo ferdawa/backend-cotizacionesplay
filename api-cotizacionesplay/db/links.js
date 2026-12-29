@@ -1,4 +1,7 @@
-export const linkSchema = `CREATE TABLE IF NOT EXISTS catalog_changes (
+export const linkSchema = `CREATE TABLE IF NOT EXISTS review_data (
+  item_key TEXT PRIMARY KEY, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS catalog_changes (
   game_id INTEGER PRIMARY KEY, payload TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS product_links (
@@ -9,8 +12,17 @@ CREATE TABLE IF NOT EXISTS product_links (
 
 export function linkStorage(query) {
   const memory = query ? null : new Map();
-  const changes = new Map();
+  const changes = new Map(), reviews = new Map();
   return {
+    async reviewItems() {
+      if (memory) return new Map(reviews);
+      const rows = await query("SELECT item_key,payload FROM review_data", []);
+      return new Map(rows.map(row => [row.item_key, JSON.parse(row.payload)]));
+    },
+    async saveReview(key, value) {
+      if (memory) return reviews.set(key,value);
+      await query("INSERT INTO review_data(item_key,payload) VALUES ($1,$2) ON CONFLICT(item_key) DO UPDATE SET payload=excluded.payload", [key,JSON.stringify(value)]);
+    },
     async catalogChanges() {
       if (memory) return [...changes.values()];
       const rows = await query("SELECT payload FROM catalog_changes ORDER BY game_id", []);
@@ -20,6 +32,10 @@ export function linkStorage(query) {
       if (memory) return changes.set(game.id, game);
       await query(`INSERT INTO catalog_changes(game_id,payload) VALUES ($1,$2)
         ON CONFLICT(game_id) DO UPDATE SET payload=excluded.payload`, [game.id, JSON.stringify(game)]);
+    },
+    async linkedStores() {
+      const rows=memory ? [...memory.values()] : await query("SELECT game_id,store FROM product_links",[]);
+      return new Set(rows.map(r=>r.game_id+":"+r.store));
     },
     async getLinks(id) {
       if (memory) return [...memory.values()].filter(x => x.game_id === id);

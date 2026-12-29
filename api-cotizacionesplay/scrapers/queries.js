@@ -102,9 +102,11 @@ function extractEditions(text) {
   return editions;
 }
 
-function hasIncompatibleEdition(itemName, game, query) {
+export function hasIncompatibleEdition(itemName, game, query) {
   const itemEditions = extractEditions(itemName);
-  if (itemEditions.size === 0) return false;
+  for (const required of extractEditions(game?.name)) {
+    if (!itemEditions.has(required)) return true;
+  }
 
   const allowedEditions = new Set([
     ...extractEditions(game?.name),
@@ -323,7 +325,7 @@ export function detectItemCondition(itemName) {
     return { condition: "refurbished", conditionLabel: "Reacondicionado" };
   }
 
-  if (/\b(usad[oa]|seminuev[oa]|pre[-\s]?owned)\b/i.test(normalized)) {
+  if (/\b(usad[oa]|seminuev[oa]|segunda mano|open[-\s]?box|pre[-\s]?owned)\b/i.test(normalized)) {
     return { condition: "used", conditionLabel: "Usado" };
   }
 

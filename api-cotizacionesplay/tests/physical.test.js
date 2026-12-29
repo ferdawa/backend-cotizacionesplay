@@ -34,16 +34,22 @@ test("limita a seis juegos y rota las consultas incluso si no hay resultados",as
   assert.equal((await run()).results.filter(x=>!x.skipped).length,6);
   assert.equal((await run()).results.filter(x=>!x.skipped).length,4);
 });
-test("el descubrimiento incorpora preventas reales del feed una sola vez y excluye descargas",async t=>{
-  const {discover}=await import("../services/discovery.js");
-  const product={id:1234,title:"Preventa Juego PS5 Prueba",handle:"prueba",images:[{src:"https://cdn.shopify.com/prueba"}],
-    variants:[{available:true,price:"35990"}],product_type:"Videojuegos",published_at:new Date().toISOString(),
-    body_html:"<tr><td>Género</td><td>Aventura</td></tr>"};
-  t.mock.method(globalThis,"fetch",async()=>Response.json({products:[product,{...product,id:1235,title:"Juego PS5 Código digital",handle:"otro"}]}));
-  const games=[],ids=new Set(),storage={saveCatalogEntry:async()=>{},saveGamePrices:async()=>{}};
-  await discover(games,ids,storage);
-  await discover(games,ids,storage);
-  assert.equal(games.length,1);
-  assert.equal(games[0].genre,"Aventura");
-  assert.equal(games[0].preorder,true);
+test("discovery guarda sugerencias físicas sin publicarlas y respeta el intervalo",async()=>{
+  const {refreshFeeds}=await import("../services/feeds.js");
+  const {pageItems}=await import("../scrapers/bulk.js");
+  const {createMemoryStorage}=await import("../db/storage.js");
+  const storage=createMemoryStorage();
+  const product={title:"Preventa Juego PS5 Prueba",handle:"prueba",images:[{src:"https://cdn.shopify.com/prueba"}],
+    variants:[{available:true,price:"35990"}],body_html:"<tr><td>Género</td><td>Aventura</td></tr>"};
+  let calls=0;
+  const read=async store=>{
+    calls++;
+    return pageItems(store,JSON.stringify({products:[product,{...product,title:"Juego PS5 Código digital"}]}),Date.now());
+  };
+  for(let i=0;i<2;i++)await refreshFeeds([],storage,{read,urls:{bestmart:["one"]}});
+  assert.equal(calls,1);
+  const items=[...(await storage.reviewItems()).values()].filter(v=>v.kind==="candidate");
+  assert.equal(items.length,1);
+  assert.equal(items[0].game.genre,"Aventura");
+  assert.equal((await storage.catalogChanges()).length,0);
 });

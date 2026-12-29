@@ -233,10 +233,19 @@ El panel acepta releaseDate en formato AAAA-MM-DD o vacío y preorder como boole
 
 ## Catálogo físico y carga en Render
 
-La base inicial contiene 23 juegos existentes y 77 registros importados de Bestmart, Sniper y 8Bits. Los precios iniciales conservan su hora de consulta. Las correcciones y bajas administrativas tienen prioridad. Las filas digitales antiguas permanecen almacenadas y se filtran en las respuestas públicas.
+La base inicial contiene 200 fichas físicas. Las 100 incorporaciones se importan en tandas de 25 sin iniciar búsquedas por juego. Cada oferta conserva su hora de lectura. Las correcciones y bajas administrativas tienen prioridad. Las filas digitales antiguas se filtran en las respuestas públicas.
 
-El planificador consulta la colección de videojuegos de Bestmart al arrancar y después de 24 horas si el proceso sigue activo. Lee como máximo 150 productos y 3,5 MB. Admite hasta tres altas por consulta y 150 juegos en total. Busca publicaciones de los últimos siete días o preventas explícitas, con stock y precio válido, y aprovecha los datos técnicos declarados. No ejecuta un proceso externo para despertar Render.
+### Actualización y cobertura
 
-Cada lote procesa hasta seis juegos, uno a la vez, con prioridad por antigüedad y visitas al historial. La vigencia va de una a tres veces el TTL. La cola y el umbral de 350 MiB de RSS de Node limitan nuevas consultas. El umbral no incluye procesos externos de Chromium ni garantiza un máximo de memoria. Los lotes parciales informan deferredGames.
+- El planificador comparte la cola con las consultas manuales. Procesa hasta 16 páginas de catálogos por ciclo de Bestmart, Sniper, 8Bits, Hites, ABC, Lider y Fix Games. Lee un documento a la vez, de hasta 3 MB. Deja de iniciar páginas después de 90 segundos o al superar 285 MiB de RSS de Node. El cursor persiste entre reinicios y cada catálogo completo descansa 24 horas. Los errores de red y HTTP 5xx permiten un reintento. Un bloqueo pone en pausa la tienda.
+- Cada lote individual procesa hasta seis juegos según antigüedad, visitas y cantidad de tiendas. Reutiliza coincidencias recientes de los catálogos. La cola y el umbral de 350 MiB de RSS de Node limitan nuevas consultas. El umbral no incluye procesos externos de Chromium ni garantiza un máximo de memoria. Los lotes parciales informan deferredGames.
+- Ripley, PC Factory y SP Digital usan enlaces manuales. Hites compara el precio para todo medio de pago y exige un botón de compra disponible. Los enlaces administrativos tienen prioridad. Las señales de la tienda no garantizan el contenido de la caja.
+- El tiempo entre ciclos depende de la actividad de Render. El proceso no usa servicios externos para mantener la instancia despierta.
 
-Ripley, Hites, PC Factory y SP Digital usan enlaces manuales. Se requiere una página accesible con precio en CLP y metadatos compatibles. La clasificación se basa en las señales del comercio y no garantiza el contenido de una caja.
+### Revisión de datos
+
+La tabla review_data en la misma base de datos guarda el avance de lotes, los reportes y hasta 25 propuestas pendientes. Las propuestas requieren aprobación antes de entrar en el catálogo.
+
+- POST /api/games/:id/report recibe store, url y reason. Solo acepta una oferta publicada y un motivo predefinido. Agrupa los reportes por juego y tienda.
+- GET /api/admin/review muestra la cobertura por tienda, últimas 24 horas, fichas sin precio, precios atípicos, posibles duplicados, propuestas y reportes. Las anomalías son avisos para revisión y no retiran automáticamente productos.
+- POST /api/admin/review recibe key y action (approve o dismiss). POST /api/admin/review/refresh solicita un lote de hasta seis juegos con problemas. Las rutas de administración requieren ADMIN_TOKEN.

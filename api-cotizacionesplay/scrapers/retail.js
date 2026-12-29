@@ -58,6 +58,6 @@ export const retailStores = [
     () => "https://www.abc.cl/tecnologia/mundo-gamer/juegos/", parseABC) },
   { name: "lider", once: true, search: catalogSearch("lider",
     platform => "https://www.lider.cl/search?q=juego%20" + encodeURIComponent(platform), parseLider) },
-  ...["pcfactory", "spdigital", "ripley", "hites"].map(name => ({ name, manualOnly: true, once: true,
+  ...["pcfactory", "spdigital", "ripley"].map(name => ({ name, manualOnly: true, once: true,
     async search() { return { store: name, success: true, results: [] }; } })),
 ];

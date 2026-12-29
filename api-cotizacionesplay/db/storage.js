@@ -31,7 +31,9 @@ function attachPriceTrends(states, rows) {
     const state = states.get(Number(row.game_id));
     const time = Number(row.sample_time);
     const price = Number(row.price);
-    if (!state?.lastUpdate || time >= state.lastUpdate || !(price > 0)) continue;
+    if (!state || !(price > 0)) continue;
+    const latest=Math.max(state.lastUpdate||0,...state.prices.flatMap(p=>p.results?.map(o=>Number(o.verifiedAt)||0)||[]));
+    if(time>=latest)continue;
 
     if (!state.priceTrend) state.priceTrend = {};
     const trend = state.priceTrend;

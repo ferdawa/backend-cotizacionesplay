@@ -1,4 +1,5 @@
-import { platforms, excluded } from "./discovery.js";
+import { installReview } from "./review.js";
+import { platforms, excluded, cleanPrices } from "./discovery.js";
 function clean(value, limit) {
   if (typeof value !== "string" || value.length > limit || /[\x00-\x1f]/.test(value)) throw Error("Texto inválido o demasiado largo.");
   return value.trim().replace(/\s+/g, " ");
@@ -41,6 +42,24 @@ function slug(game) {
 export function installCatalog(app, authorize, catalog, storage, { updater, ids, stores }) {
   const path = "/api/admin/games";
   let writing = false;
+  installReview(app,authorize,catalog,storage,{stores,updater},async ({game,offers})=>{
+    if(writing)return false;
+    const id=Math.max(0,...ids)+1;
+    const prices=cleanPrices(offers);
+    if(!prices.length)return false;
+    let validated;
+    try{validated=normalizeGame(game,id);}catch{return false;}
+    const entry={...game,...validated};
+    if(catalog.some(g=>slug(g)===slug(entry)))return false;
+    writing=true;
+    try{
+      await storage.saveCatalogEntry(entry);
+      ids.add(id);
+      catalog.push(entry);
+      await storage.saveGamePrices(id,prices,Math.max(...prices.map(p=>p.results[0].verifiedAt)));
+      return true;
+    }finally{writing=false;}
+  });
   async function change(req, res) {
     const create = req.method === "POST";
     const id = create ? Math.max(0, ...ids) + 1 : Number(req.params.id);

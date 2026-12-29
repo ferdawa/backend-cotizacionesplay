@@ -1,8 +1,10 @@
+import {blocked,transient} from "./feeds.js";
+import {offerCondition} from "../scrapers/bulk.js";
 import { physical, cleanPrices } from "./discovery.js";
 import { withProductLinks } from "./productLinks.js";
 import {
   buildSearchCandidates,
-  detectItemCondition,
+
   filterRelevantResults,
 } from "../scrapers/queries.js";
 
@@ -43,12 +45,12 @@ async function searchSingleStore(store, game, candidates) {
           query,
           triedQueries,
           results: withPrice.map((r) => {
-            const { condition, conditionLabel } = detectItemCondition(r.name);
+            const { condition, conditionLabel } = offerCondition(store.name,r.name);
             return {
               name: r.name,
               seller: r.seller || store.name,
               price: r.price,
-              verifiedAt: Date.now(),
+              verifiedAt: r.verifiedAt || Date.now(),
               ...(r.normalPrice > r.price && { normalPrice: r.normalPrice }),
               ...(r.cardPrice > 0 && { cardPrice: r.cardPrice }),
               ...(r.availability && { availability: r.availability }),
@@ -175,21 +177,41 @@ export function createPriceUpdater({
   };
 
   const visits=new Map();
-  const attempts=new Map();
+  const attempts=new Map(), backoff=new Map();
   let nextDiscovery=0;
   const limit=6;
   const health = new Map();
   const single = new Set();
 
-  async function executeGameScrape(game, selected) {
+  async function executeGameScrape(game, selected, refresh=false) {
     console.log(`\n🎮 Actualizando precios para: ${game.name}`);
 
     const sources = await withProductLinks(game, selected ? [selected] : stores, storage);
-    const results = await searchAllStores(game, sources, { concurrency: storeConcurrency });
+    const state=await storage.getGameState(game.id);
+    const previous=cleanPrices(state.prices);
+    const cached=[];
+    const pending=sources.filter(s=>{
+      if(selected)return true;
+      const old=previous.find(p=>p.store===s.name);
+      if(!refresh && !s.hasLink && old && old.results?.length && old.results.every(o=>o.grouped && o.verifiedAt>Date.now()-priceTtlMs)){
+        cached.push({...old,cached:true});
+        return false;
+      }
+      if(backoff.get(s.name)>Date.now()){
+        cached.push({store:s.name,success:false,results:[],error:"Pausa temporal",cached:true});
+        return false;
+      }
+      return true;
+    });
+    const results = [...cached,...await searchAllStores(game,pending,{concurrency:storeConcurrency})];
     const successful = results.filter((r) => r.success && r.results.length > 0);
     const now = Date.now();
 
     for (const r of results) {
+      if(r.cached)continue;
+      if(!r.success && blocked(r.error))backoff.set(r.store,now+6*3600000);
+      else if(!r.success && transient(r.error))backoff.set(r.store,now+15*60000);
+      else if(r.success)backoff.delete(r.store);
       health.set(r.store, {
         store: r.store, checked: now, game: game.name,
         status: r.error === "Requiere enlace manual" ? "Enlace manual" : !r.success ? (/403|429|restri|cloudflare|verificaci/i.test(r.error) ? "Bloqueo" : "Error")
@@ -197,12 +219,15 @@ export function createPriceUpdater({
         count: r.results.length,
       });
     }
-    if (selected) {
-      const state = await storage.getGameState(game.id);
-      const rest = cleanPrices(state.prices).filter(p => p.store !== selected.name);
-      await storage.saveGamePrices(game.id, [...rest, ...successful], state.lastUpdate ?? 0, successful, now);
-    } else if (successful.length > 0 || sources.some(source => source.hasLink)) {
-      await storage.saveGamePrices(game.id, successful, now);
+    // Preserve an unreachable store with its original verification date. Never record it as a new sample.
+    const changed=successful.filter(p=>!p.cached);
+    const rest=previous.filter(p=>{
+      const result=results.find(r=>r.store===p.store);
+      return !result || result.cached || (!result.success && !sources.some(s=>s.name===p.store && s.hasLink) && !/Sin stock|Título o plataforma/i.test(result.error));
+    });
+    if(selected || changed.length || previous.length || sources.some(source=>source.hasLink)){
+      const samples=changed.filter(p=>p.results.some(o=>o.verifiedAt>(previous.find(x=>x.store===p.store)?.results?.[0]?.verifiedAt||0)));
+      await storage.saveGamePrices(game.id,[...rest,...changed],selected?state.lastUpdate||0:now,samples,now);
     }
 
     console.log(
@@ -232,7 +257,7 @@ export function createPriceUpdater({
     return task;
   }
 
-  async function updateGame(game, { checkCooldown = true } = {}) {
+  async function updateGame(game, { checkCooldown = true, refresh=false } = {}) {
     if (!inFlightGames.has(game.id) && (inFlightGames.size+single.size>=4 || process.memoryUsage.rss()>350*1048576)){
       return {cooldownActive:true,remainingMs:60000,nextUpdateAvailable:new Date(Date.now()+60000).toISOString()};
     }
@@ -259,7 +284,7 @@ export function createPriceUpdater({
     const promise = queue.then(async () => {
       activeGameId = game.id;
       try {
-        return await executeGameScrape(game);
+        return await executeGameScrape(game,null,refresh);
       } finally {
         activeGameId = null;
         inFlightGames.delete(game.id);
@@ -273,6 +298,7 @@ export function createPriceUpdater({
   }
 
   async function updateCatalog({
+    targets, reported=new Set(),
     onlyStale = false,
     staleAfterMs = priceTtlMs,
     trigger = "manual",
@@ -300,9 +326,11 @@ export function createPriceUpdater({
         const age=now-Date.parse(game.releaseDate);
         const ttl=(game.preorder && !(age>0)) || Math.abs(age)<30*86400000 || weight>=2 ? staleAfterMs :
           age>365*86400000 ? staleAfterMs*3 : staleAfterMs*2;
-        return {game,last,ttl,score:now-last+weight*staleAfterMs};
+        const coverage=cleanPrices(states.get(game.id)?.prices).length;
+        const boost=Math.max(0,2-coverage)+(reported.has(game.id)?8:0);
+        return {game,last,ttl,score:now-last+(weight+boost)*staleAfterMs};
       };
-      const pending=catalog.map(priority).sort((a,b)=>b.score-a.score);
+      const pending=catalog.filter(g=>!targets||targets.has(g.id)).map(priority).sort((a,b)=>b.score-a.score);
       for (const {game,last,ttl} of pending) {
         if(scrapedCount>=limit || process.memoryUsage.rss()>350*1048576)break;
         if (onlyStale) {
@@ -329,7 +357,7 @@ export function createPriceUpdater({
         if (!catalog.includes(game)) continue;
         console.log(`\n📦 Procesando: ${game.name}`);
         attempts.set(game.id,Date.now());
-        const outcome = await updateGame(game, { checkCooldown: true });
+        const outcome = await updateGame(game, { checkCooldown: true,refresh:!!targets });
         if(outcome.cooldownActive){
           allResults.push({gameId:game.id,skipped:true,reason:"cooldown"});
           continue;
@@ -353,7 +381,7 @@ export function createPriceUpdater({
       batchStatus.lastBatchSummary = {
         totalGames: catalog.length,
         updatedGames: scrapedCount,
-        deferredGames: catalog.length-allResults.length,
+        deferredGames: pending.length-allResults.length,
         skippedGames: allResults.filter((r) => r.skipped).length,
       };
 
@@ -377,8 +405,10 @@ export function createPriceUpdater({
   async function runBackgroundRefresh(trigger) {
     try {
       if(discover && !activeGameId && Date.now()>=nextDiscovery && process.memoryUsage.rss()<300*1048576 && !inFlightCatalog){
-        nextDiscovery=Date.now()+86400000;
-        try {await discover();}catch(err){console.warn("Descubrimiento aplazado",err.message);}
+        nextDiscovery=Date.now()+3600000;
+        const task=queue.then(()=>discover({backoff,health,waiting:()=>inFlightGames.size+single.size>0}));
+        queue=task.catch(()=>{});
+        try {await task;}catch(err){console.warn("Descubrimiento aplazado",err.message);}
       }
       await updateCatalog({
         onlyStale: true,
@@ -426,6 +456,10 @@ export function createPriceUpdater({
   }
 
   return {
+    views(id){
+      const v=visits.get(id);
+      return v && Date.now()-v.at<86400000?v.count:0;
+    },
     visit(id){
       const old=visits.get(id), at=Date.now();
       if(!old || at-old.at>60000) visits.set(id,{at,count:old && at-old.at<86400000?old.count+1:1});
