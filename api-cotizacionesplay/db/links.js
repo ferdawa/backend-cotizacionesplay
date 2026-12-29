@@ -14,6 +14,7 @@ export function linkStorage(query) {
   const memory = query ? null : new Map();
   const changes = new Map(), reviews = new Map();
   return {
+    accountQuery: query,
     async reviewItems() {
       if (memory) return new Map(reviews);
       const rows = await query("SELECT item_key,payload FROM review_data", []);

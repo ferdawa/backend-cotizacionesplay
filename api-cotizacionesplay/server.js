@@ -1,3 +1,5 @@
+import { installAccounts } from "./services/accounts.js";
+import { brevo, createMailAlerts } from "./services/mail.js";
 import physicalGames from "./db/physical.json" with { type: "json" };
 import expansion from "./db/expansion.json" with { type: "json" };
 import coverage from "./db/coverage.json" with { type: "json" };
@@ -108,6 +110,7 @@ export function createApp({
   storage,
   stores = DEFAULT_STORES,
   adminToken = process.env.ADMIN_TOKEN,
+  accounts = {},
   storeConcurrency = 1,
   cooldownMs = DEFAULT_COOLDOWN_MS,
   betweenGamesDelayMs = 2000,
@@ -161,7 +164,11 @@ export function createApp({
   });
   app.locals.ready = readyPromise;
 
+  const send=accounts.send===undefined?brevo():accounts.send;
+  const alerts=createMailAlerts(resolvedStorage,catalog,send);
+  app.locals.alerts=alerts;
   const updater = createPriceUpdater({
+    onPrices: alerts.schedule,
     catalog,
     storage: resolvedStorage,
     discover:stores===DEFAULT_STORES && seed.includes(expansion[0]) ? options=>refreshFeeds(catalog,resolvedStorage,options) : null,
@@ -179,9 +186,11 @@ export function createApp({
   app.locals.updater = updater;
 
   // Middleware
-  app.use(cors());
+  app.use("/api/account",express.json({limit:"16kb"}));
   app.use(express.json());
   app.use("/api", async (req, res, next) => { await readyPromise; next(); });
+  installAccounts(app,{...accounts,send,alerts,storage:resolvedStorage,catalog});
+  app.use(cors());
   installLinks(app, resolvedStorage, catalog, adminToken, { updater, ids, stores });
 
   // Servir archivos estáticos

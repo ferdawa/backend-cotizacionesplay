@@ -160,6 +160,7 @@ export function createPriceUpdater({
   priceTtlMs = 6 * 60 * 60 * 1000,
   startupDelayMs = 1500,
   discover,
+  onPrices,
 }) {
   const inFlightGames = new Map();
   let queue = Promise.resolve();
@@ -228,6 +229,7 @@ export function createPriceUpdater({
     if(selected || changed.length || previous.length || sources.some(source=>source.hasLink)){
       const samples=changed.filter(p=>p.results.some(o=>o.verifiedAt>(previous.find(x=>x.store===p.store)?.results?.[0]?.verifiedAt||0)));
       await storage.saveGamePrices(game.id,[...rest,...changed],selected?state.lastUpdate||0:now,samples,now);
+      if(samples.length)onPrices?.();
     }
 
     console.log(
@@ -375,6 +377,7 @@ export function createPriceUpdater({
 
       console.log("\n✅ Actualización masiva completada\n");
 
+      onPrices?.();
       batchStatus.lastBatchAt = new Date().toISOString();
       batchStatus.lastBatchTrigger = trigger;
       batchStatus.lastBatchError = null;

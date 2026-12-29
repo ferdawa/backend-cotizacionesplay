@@ -249,3 +249,23 @@ La tabla review_data en la misma base de datos guarda el avance de lotes, los re
 - POST /api/games/:id/report recibe store, url y reason. Solo acepta una oferta publicada y un motivo predefinido. Agrupa los reportes por juego y tienda.
 - GET /api/admin/review muestra la cobertura por tienda, últimas 24 horas, fichas sin precio, precios atípicos, posibles duplicados, propuestas y reportes. Las anomalías son avisos para revisión y no retiran automáticamente productos.
 - POST /api/admin/review recibe key y action (approve o dismiss). POST /api/admin/review/refresh solicita un lote de hasta seis juegos con problemas. Las rutas de administración requieren ADMIN_TOKEN.
+
+## Cuentas y correo
+
+En [Render](https://dashboard.render.com/), abre el servicio del backend y entra a **Environment**. Agrega únicamente las variables que correspondan y guarda con **Save and deploy**. Las credenciales privadas se guardan en Render.
+
+| Variable | Cómo obtenerla |
+| --- | --- |
+| GOOGLE_CLIENT_ID | En [Google Auth Platform](https://console.cloud.google.com/auth/clients), configura marca y audiencia. Crea un cliente OAuth de tipo Aplicación web y añade https://frontend-cotizacionesplay.mrlokendero.workers.dev como origen de JavaScript autorizado. Copia el ID terminado en .apps.googleusercontent.com. El flujo emergente no usa secreto de cliente. |
+| BREVO_SENDER_EMAIL | Añade y [verifica el remitente](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email) en Brevo. |
+| BREVO_API_KEY | Genera una [clave API de Brevo](https://developers.brevo.com/reference/quickstart-reference) con el envío transaccional habilitado. No uses la clave SMTP. |
+
+El registro con correo y contraseña y la sincronización funcionan sin Google ni Brevo. Google aparece al configurar el ID. Sin las dos variables de Brevo quedan pendientes la verificación del correo, la recuperación de contraseña y las alertas por correo. Si Google está en modo de prueba, habilita a los usuarios de prueba en el proyecto. [Guía de Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+
+La API usa las mismas bases PostgreSQL o SQLite que el catálogo. La inicialización crea tablas separadas para usuarios, sesiones, preferencias y límites. La contraseña se deriva con scrypt y una sal aleatoria. Las sesiones usan cookies seguras HttpOnly de 30 días y se invalidan al restablecer la contraseña. Los enlaces de confirmación y recuperación vencen en 24 horas y 30 minutos, respectivamente. Confirma la dirección desde una sesión iniciada con esa cuenta. La cuenta de Google se identifica por su identificador estable. Para vincularla a una cuenta existente, inicia sesión con la contraseña y confirma primero el correo.
+
+El navegador llama a POST /api/account mediante el Worker del frontend. La API espera el origen público configurado en services/mail.js. Las pruebas inyectan una base en memoria, el origen local y servicios simulados. En producción, al cambiar de dominio, actualiza el origen público y los orígenes de Google.
+
+Los avisos se evalúan al guardar el objetivo y al actualizar precios. Solo cuentan ofertas físicas nuevas revisadas en las últimas 24 horas. Una alerta se reactiva cuando se observa un precio superior al objetivo. La suspensión del servidor o la falta de lecturas frescas puede demorar el aviso. No hay un servicio adicional para despertar el backend.
+
+El código limita los intentos diarios a 200 alertas y 70 correos de cuenta, con reinicio a las 00:00 UTC. Para mantener el presupuesto de $0 usa el [plan gratuito de Brevo](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) sin complementos de pago. Los límites de la aplicación no contemplan otros envíos realizados desde la misma cuenta de Brevo.

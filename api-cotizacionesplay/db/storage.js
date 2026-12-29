@@ -1,3 +1,4 @@
+import { accountSchema } from "./accounts.js";
 import { linkStorage, linkSchema } from "./links.js";
 import fs from "fs";
 import path from "path";
@@ -371,6 +372,7 @@ export function createSqliteStorage({ filePath = DEFAULT_SQLITE_PATH } = {}) {
       }
       db.exec(`
         ${linkSchema}
+          ${accountSchema}
         CREATE TABLE IF NOT EXISTS game_snapshots (
           game_id INTEGER PRIMARY KEY,
           prices_json TEXT NOT NULL,
@@ -607,6 +609,7 @@ export function createPostgresStorage({
       initPromise = (async () => {
         await pool.query(`
           ${linkSchema}
+          ${accountSchema}
           CREATE TABLE IF NOT EXISTS game_snapshots (
             game_id INTEGER PRIMARY KEY,
             prices_json JSONB NOT NULL,
