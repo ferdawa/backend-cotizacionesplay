@@ -1,5 +1,6 @@
 import { installAccounts } from "./services/accounts.js";
-import { brevo, createMailAlerts } from "./services/mail.js";
+import { gmailSender } from "./services/gmail.js";
+import { createMailAlerts } from "./services/mail.js";
 import physicalGames from "./db/physical.json" with { type: "json" };
 import expansion from "./db/expansion.json" with { type: "json" };
 import coverage from "./db/coverage.json" with { type: "json" };
@@ -128,7 +129,9 @@ export function createApp({
     });
   const catalog = [...seed];
   const ids = new Set(seed.map(g => g.id));
+  const gmail=gmailSender(resolvedStorage,accounts.gmail);
   const readyPromise = Promise.resolve(resolvedStorage.init()).then(async () => {
+    await gmail.load();
     const merged = new Map(seed.map(g => [g.id, g]));
     for (const game of await resolvedStorage.catalogChanges?.() || []) {
       ids.add(game.id);
@@ -164,7 +167,7 @@ export function createApp({
   });
   app.locals.ready = readyPromise;
 
-  const send=accounts.send===undefined?brevo():accounts.send;
+  const send=accounts.send===undefined?gmail.send:accounts.send;
   const alerts=createMailAlerts(resolvedStorage,catalog,send);
   app.locals.alerts=alerts;
   const updater = createPriceUpdater({
@@ -191,7 +194,7 @@ export function createApp({
   app.use("/api", async (req, res, next) => { await readyPromise; next(); });
   installAccounts(app,{...accounts,send,alerts,storage:resolvedStorage,catalog});
   app.use(cors());
-  installLinks(app, resolvedStorage, catalog, adminToken, { updater, ids, stores });
+  installLinks(app, resolvedStorage, catalog, adminToken, { updater, ids, stores, gmail });
 
   // Servir archivos estáticos
   app.use("/static", express.static(path.join(__dirname, "public", "static")));

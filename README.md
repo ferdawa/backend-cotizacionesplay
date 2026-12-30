@@ -203,7 +203,7 @@ ISC
 
 GitHub Actions ejecuta npm test en cada PR a main y push a main. Para que Render espere a que pase esta validación, selecciona **After CI Checks Pass** en Settings → Auto-Deploy.
 
-La prueba independiente **Validar scrapers** se ejecuta diariamente a las 14:23 UTC o manualmente desde Actions. Reprodúcela con npm run test:scrapers. Consulta las tiendas en serie con hasta dos títulos de muestra por tienda, sin actualizar precios ni conectar a PostgreSQL. Un bloqueo genera una advertencia. Si faltan resultados, comprueba el stock de las muestras antes de modificar selectores.
+La prueba independiente **Validar scrapers** se ejecuta diariamente a las 14:23 UTC, manualmente desde Actions y cuando main recibe cambios del validador o su workflow. Reprodúcela con npm run test:scrapers. Consulta las tiendas en serie con hasta dos títulos de muestra por tienda, sin actualizar precios ni conectar a PostgreSQL. Un bloqueo genera una advertencia. Si faltan resultados, comprueba el stock de las muestras antes de modificar selectores.
 
 Los trabajos requieren un repositorio público, usan Linux estándar y tienen un límite de diez minutos. No suben artefactos ni usan cachés de Actions.
 
@@ -257,10 +257,23 @@ En [Render](https://dashboard.render.com/), abre el servicio del backend y entra
 | Variable | Cómo obtenerla |
 | --- | --- |
 | GOOGLE_CLIENT_ID | En [Google Auth Platform](https://console.cloud.google.com/auth/clients), configura marca y audiencia. Crea un cliente OAuth de tipo Aplicación web y añade https://frontend-cotizacionesplay.mrlokendero.workers.dev como origen de JavaScript autorizado. Copia el ID terminado en .apps.googleusercontent.com. El flujo emergente no usa secreto de cliente. |
-| BREVO_SENDER_EMAIL | Añade y [verifica el remitente](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email) en Brevo. |
-| BREVO_API_KEY | Genera una [clave API de Brevo](https://developers.brevo.com/reference/quickstart-reference) con el envío transaccional habilitado. No uses la clave SMTP. |
+| GOOGLE_CLIENT_SECRET | Secreto del mismo cliente web, solo para autorizar el remitente desde el backend. |
+| GMAIL_SENDER_EMAIL | Dirección de Gmail o Google Workspace del proyecto que enviará los mensajes. Debe coincidir con la cuenta autorizada. |
 
-El registro con correo y contraseña y la sincronización funcionan sin Google ni Brevo. Google aparece al configurar el ID. Sin las dos variables de Brevo quedan pendientes la verificación del correo, la recuperación de contraseña y las alertas por correo. Si Google está en modo de prueba, habilita a los usuarios de prueba en el proyecto. [Guía de Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+El botón de acceso solo requiere GOOGLE_CLIENT_ID. El backend completa el sufijo .apps.googleusercontent.com si se configuró el identificador abreviado. El inicio de sesión de los visitantes no solicita permisos de Gmail.
+
+### Activar el envío con Gmail API
+
+1. En el proyecto del cliente OAuth, habilita [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com). En el [cliente de aplicación web](https://console.cloud.google.com/auth/clients), añade esta URI de redirección autorizada, sin barra final.
+
+   `https://backend-cotizacionesplay-fklg.onrender.com/api/admin/gmail/callback`
+
+2. En Google Auth Platform, configura el [permiso de envío](https://developers.google.com/workspace/gmail/api/auth/scopes) `https://www.googleapis.com/auth/gmail.send`. Para una aplicación externa en pruebas, incluye al remitente en los usuarios de prueba. En este modo puede ser necesario [volver a autorizar a los siete días](https://developers.google.com/identity/protocols/oauth2#expiration).
+3. Guarda las variables en Render y espera a que el nuevo despliegue figure como Live. No compartas el secreto ni lo guardes en el repositorio.
+4. En [Administración](https://frontend-cotizacionesplay.mrlokendero.workers.dev/admin), abre Gmail, elige **Conectar Gmail** y autoriza la cuenta remitente. Vuelve a ingresar al panel y pulsa **Enviar prueba al remitente**. Comprueba la recepción en Gmail.
+5. Para comprobar una alerta, inicia sesión con una dirección confirmada y marca el envío por correo al crear un objetivo que alcance un precio físico nuevo reciente. Solo se envía una vez por cruce.
+
+La autorización del remitente usa una solicitud de un solo uso, válida por diez minutos, y se conserva cifrada en la base de datos. Si cambian el secreto, el cliente o el remitente, vuelve a conectar Gmail. Desconectar elimina la autorización almacenada en el proyecto. Para revocar también el acceso en Google usa [Conexiones de la cuenta](https://myaccount.google.com/connections).
 
 La API usa las mismas bases PostgreSQL o SQLite que el catálogo. La inicialización crea tablas separadas para usuarios, sesiones, preferencias y límites. La contraseña se deriva con scrypt y una sal aleatoria. Las sesiones usan cookies seguras HttpOnly de 30 días y se invalidan al restablecer la contraseña. Los enlaces de confirmación y recuperación vencen en 24 horas y 30 minutos, respectivamente. Confirma la dirección desde una sesión iniciada con esa cuenta. La cuenta de Google se identifica por su identificador estable. Para vincularla a una cuenta existente, inicia sesión con la contraseña y confirma primero el correo.
 
@@ -268,4 +281,4 @@ El navegador llama a POST /api/account mediante el Worker del frontend. La API e
 
 Los avisos se evalúan al guardar el objetivo y al actualizar precios. Solo cuentan ofertas físicas nuevas revisadas en las últimas 24 horas. Una alerta se reactiva cuando se observa un precio superior al objetivo. La suspensión del servidor o la falta de lecturas frescas puede demorar el aviso. No hay un servicio adicional para despertar el backend.
 
-El código limita los intentos diarios a 200 alertas y 70 correos de cuenta, con reinicio a las 00:00 UTC. Para mantener el presupuesto de $0 usa el [plan gratuito de Brevo](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) sin complementos de pago. Los límites de la aplicación no contemplan otros envíos realizados desde la misma cuenta de Brevo.
+La aplicación limita los intentos a 200 alertas y 70 mensajes de cuenta por día UTC, y tres pruebas administrativas por hora. Gmail aplica sus propias cuotas. La aplicación no reintenta automáticamente un envío de resultado incierto dentro de la misma ejecución.

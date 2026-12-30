@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createSqliteStorage} from "../db/storage.js";
 import {googleClientId} from "../services/accounts.js";
 import {createApp} from "../server.js";
-import {bestEligible,brevo,consume,site} from "../services/mail.js";
+import {bestEligible,consume,site} from "../services/mail.js";
 
 test("el ID OAuth se normaliza una vez para la web y para validar la audiencia",()=>{
   const full="123456-example.apps.googleusercontent.com";
@@ -132,15 +132,4 @@ test("los correos solo usan precios físicos nuevos y recientes",()=>{
   const results=[{name:"Juego digital"},{condition:"refurbished"},{condition:"unknown"},{condition:"used"},
     {verifiedAt:now-86400000},{price:26000}].map(o=>({name:"Demo",price:10000,verifiedAt:now,...o}));
   assert.equal(bestEligible([{store:"example",results}],now).price,26000);
-});
-
-test("transporta correo de texto solo por la API de Brevo configurada",async t=>{
-  assert.equal(brevo({}),null);
-  t.mock.method(globalThis,"fetch",async(url,opts)=>{
-    assert.equal(url,"https://api.brevo.com/v3/smtp/email");
-    assert.equal(opts.headers["api-key"],"test-key");
-    assert.equal(JSON.parse(opts.body).textContent,"demo");
-    return Response.json({messageId:"test"});
-  });
-  await brevo({BREVO_SENDER_EMAIL:email,BREVO_API_KEY:"test-key"})(email,"test","demo");
 });

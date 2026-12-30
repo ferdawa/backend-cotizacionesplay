@@ -1,6 +1,6 @@
 import {scrypt,timingSafeEqual} from "node:crypto";
 import {OAuth2Client} from "google-auth-library";
-import {consume,token,digest,site} from "./mail.js";
+import {consume,token,digest,site,mailReady} from "./mail.js";
 
 const hour=3600000;
 const day=24*hour;
@@ -45,9 +45,9 @@ export function installAccounts(app,{storage,catalog,send,alerts,clientId=google
   const query=storage.accountQuery;
   const one=async(sql,...args)=>(await query(sql,args))[0];
   const userByEmail=email=>one("SELECT * FROM cp_users WHERE email=$1",email);
-  const settings={clientId:clientId||null,mailAvailable:!!send};
+  const settings={clientId:clientId||null,get mailAvailable(){return mailReady(send);}};
   async function sendLink(user,type){
-    if(!send || !await consume(query,"link:"+user.id,3,hour) || !await consume(query,"mail-auth",70,day))return false;
+    if(!mailReady(send) || !await consume(query,"link:"+user.id,3,hour) || !await consume(query,"mail-auth",70,day))return false;
     const reset=type==="reset";
     const key=token();
     await query("INSERT INTO cp_tokens(digest,purpose,owner_id,version,expires) VALUES ($1,$2,$3,$4,$5)",
@@ -114,7 +114,7 @@ export function installAccounts(app,{storage,catalog,send,alerts,clientId=google
       if(!await consume(query,"email:"+email,10,15*60000))slow();
       const existing=await userByEmail(email);
       if(action==="forgot"){
-        if(!send)fail(503,"El servicio de correo aún no está configurado.");
+        if(!mailReady(send))fail(503,"El servicio de correo aún no está configurado.");
         if(existing?.password_hash)sendLink(existing,"reset").catch(()=>{});
         return res.json({info:"Si la cuenta usa contraseña, recibirás un enlace para cambiarla."});
       }
@@ -124,7 +124,7 @@ export function installAccounts(app,{storage,catalog,send,alerts,clientId=google
           "ON CONFLICT DO NOTHING RETURNING *",token(),email,encoded,token());
         if(!created)fail(409,"No se pudo registrar. Intenta iniciar sesión o recuperar la contraseña.");
         await issue(res,created);
-        const sent=send && await sendLink(created,"verify");
+        const sent=mailReady(send) && await sendLink(created,"verify");
         return profile(res,created,sent?"Revisa tu correo para activar las alertas.":"Cuenta creada. Las alertas por correo requieren confirmar tu dirección.");
       }
       const stored=existing?.password_hash;
@@ -198,7 +198,7 @@ export function installAccounts(app,{storage,catalog,send,alerts,clientId=google
       await query("INSERT INTO cp_preferences(owner_id,game_id,favorite) VALUES ($1,$2,$3) "+
         "ON CONFLICT(owner_id,game_id) DO UPDATE SET favorite=excluded.favorite",[user.id,id,Number(favorite)]);
     }else if(action==="target" && (target===null || (Number.isSafeInteger(target) && target>0 && target<=999999999))){
-      if(mail && (!send||!user.verified))fail(403,"Confirma tu correo para recibir alertas.");
+      if(mail && (!mailReady(send)||!user.verified))fail(403,"Confirma tu correo para recibir alertas.");
       const enabled=Number(!!target && mail===true);
       await query("INSERT INTO cp_preferences(owner_id,game_id,target,mail) VALUES ($1,$2,$3,$4) "+
         "ON CONFLICT(owner_id,game_id) DO UPDATE SET target=excluded.target,mail=excluded.mail,notified=0,unsubscribe=NULL "+

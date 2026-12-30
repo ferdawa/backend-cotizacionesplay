@@ -6,18 +6,7 @@ export const digest=value=>createHash("sha256").update(value).digest("hex");
 export const site="https://frontend-cotizacionesplay.mrlokendero.workers.dev";
 const day=86400000;
 
-export function brevo(env=process.env){
-  const key=env.BREVO_API_KEY,from=env.BREVO_SENDER_EMAIL;
-  if(!key||!from)return null;
-  return async(email,subject,textContent)=>{
-    const response=await fetch("https://api.brevo.com/v3/smtp/email",{
-      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
-      headers:{"api-key":key,"Content-Type":"application/json",accept:"application/json"},
-      body:JSON.stringify({sender:{name:"Cotizaciones Play",email:from},to:[{email}],subject,textContent})
-    });
-    if(!response.ok)throw Error("Correo no aceptado");
-  };
-}
+export const mailReady=send=>!!send && (!send.available || send.available());
 
 // Persistent fixed windows, with separate capacity for account recovery and offers.
 export async function consume(query,key,limit,period){
@@ -43,7 +32,7 @@ export function createMailAlerts(storage,catalog,send){
     const now=Date.now();
     await query("DELETE FROM cp_limits WHERE expires<=$1",[now]);
     await query("DELETE FROM cp_tokens WHERE expires<=$1",[now]);
-    if(!send)return;
+    if(!mailReady(send))return;
     const games=new Map(catalog.map(g=>[g.id,g]));
     const ids=await query("SELECT DISTINCT game_id FROM cp_preferences WHERE mail=1",[]);
     const money=p=>"$"+Number(p).toLocaleString("es-CL");

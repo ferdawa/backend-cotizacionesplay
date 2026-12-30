@@ -1,5 +1,9 @@
 // Shared PostgreSQL and SQLite schema. Guest data never enters these tables.
 export const accountSchema = `
+CREATE TABLE IF NOT EXISTS cp_gmail (
+  slot INTEGER PRIMARY KEY CHECK (slot=1),
+  grant_data TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS cp_users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,

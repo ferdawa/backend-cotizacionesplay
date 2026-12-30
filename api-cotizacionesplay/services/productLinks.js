@@ -52,6 +52,7 @@ export function installLinks(app, storage, catalog, token, options) {
     if (!game) return res.sendStatus(404);
     res.set("Cache-Control", "no-store").json((await storage.getLinks(game.id)).filter(r=>r.store!=="psstore" && !digitalLink(r.url)));
   });
+  options.gmail?.install(app,authorize);
   installCatalog(app, authorize, catalog, storage, options);
   app.get("/api/admin/session", authorize, (req, res) => res.sendStatus(204));
   const path = "/api/admin/games/:id/links/:store";
